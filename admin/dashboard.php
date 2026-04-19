@@ -3,33 +3,6 @@
 session_start();
 
 // initialize the database connection and role-based access control functions
-<<<<<<< HEAD
-// required for this admini dashboard page.
-require_once '../core/db.php';
-require_once '../core/auth_check.php';
-
-// Restrict this page to the system admin only by checking the user's role with the require_role function.
-// Other user roles must not have access to this page.
-require_role('system_admin');
-
-// Prepare a empty summary statistics array that will be used to display
-// high-level platform information on the admin dashboard cards like user counts, event counts, etc.
-$stats = [];
-
-// Count the total number of accounts currently in the system.
-$stats['users'] = $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
-
-// Count the total number of events stored in the system.
-$stats['events'] = $pdo->query("SELECT COUNT(*) FROM events")->fetchColumn();
-
-// Count how many submitted events are still pending for a review.
-$stats['pending_events'] = $pdo->query("SELECT COUNT(*) FROM events WHERE status = 'pending'")->fetchColumn();
-
-// Count how many club manager accounts are still awaiting approval.
-$stats['pending_clubs'] = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'club_admin' AND club_status = 'pending'")->fetchColumn();
-
-// Count the total number of club manager accounts in the system.
-=======
 // required for this admin dashboard page
 require_once '../core/db.php';
 require_once '../core/auth_check.php';
@@ -55,7 +28,6 @@ $stats['pending_events'] = $pdo->query("SELECT COUNT(*) FROM events WHERE status
 $stats['pending_clubs'] = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'club_admin' AND club_status = 'pending'")->fetchColumn();
 
 // Query to count the total number of club manager accounts 
->>>>>>> parent of 7ec560d (Refactor: deduplicate & comment style.css, add logo image, update login panel background)
 $stats['clubs'] = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'club_admin'")->fetchColumn();
 ?>
 <!DOCTYPE html>
@@ -78,14 +50,7 @@ $stats['clubs'] = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'club_adm
     <!-- Center CEMS that links back to the main dashboard -->
     <div class="nav-center">
       <a href="<?= dashboard_url() ?>" class="nav-logo-link">
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="32" height="32" rx="8" fill="#6366f1"/>
-          <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-          <circle cx="22" cy="14" r="2.5" fill="white"/>
-          <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
-          <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-        <span class="nav-logo-text">CEMS</span>
+        <img src="../assets/images/cems-logo.png" alt="CEMS" class="nav-logo" style="height:32px;width:auto;">
       </a>
     </div>
 

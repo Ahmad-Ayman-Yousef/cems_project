@@ -402,6 +402,80 @@ body.login-body {
   .mobile-logo { display: flex; }
 }
 
+/* ─── Centered login layout (new) ───────────────────────── */
+body.login-centered {
+  background: url('../images/login-bg.jpg') center/cover no-repeat fixed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+}
+
+.login-bg-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 15, 35, 0.55);
+  z-index: 0;
+}
+
+.login-card-wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.login-card {
+  width: 100%;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 40px 40px 36px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+}
+
+.login-card-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 24px;
+}
+
+.login-logo-text {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: #ffffff;
+  text-shadow: 0 2px 16px rgba(0,0,0,0.4);
+}
+
+.login-card .login-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-main);
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.login-card .login-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.login-card-footer {
+  font-size: 12px;
+  color: rgba(255,255,255,0.55);
+  text-align: center;
+}
+
 
 /* ============================================================
    4. NAVIGATION
