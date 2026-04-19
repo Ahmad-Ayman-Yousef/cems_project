@@ -97,7 +97,7 @@ $total_guests     = array_sum(array_column($my_events, 'guest_count'));
       <span class="admin-badge badge-organizer-nav">Organizer</span>
     </div>
     <div class="nav-center">
-      <a href="<?= dashboard_url() ?>" style="display:flex;align-items:center;gap:8px;text-decoration:none;">
+      <a href="<?= dashboard_url() ?>" class="nav-logo-link">
   <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="32" height="32" rx="8" fill="#6366f1"/>
     <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
@@ -105,11 +105,11 @@ $total_guests     = array_sum(array_column($my_events, 'guest_count'));
     <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
     <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
   </svg>
-  <span style="font-size:16px; font-weight:700; color:#1a1a2e; letter-spacing:-0.3px;">CEMS</span>
+  <span class="nav-logo-text">CEMS</span>
 </a>
     </div>
     <div class="nav-right">
-      <span style="font-size:14px; color:var(--text-main);">
+      <span class="nav-welcome">
         Welcome, <strong><?= htmlspecialchars($_SESSION['user_name']) ?></strong>
         <a href="../profile.php" class="btn-profile">Profile</a>
       </span>
@@ -133,18 +133,18 @@ $total_guests     = array_sum(array_column($my_events, 'guest_count'));
     </div>
 
     <!-- Stats Row -->
-    <div style="display:flex; gap:12px; flex-wrap:wrap; margin:0 0 24px;">
+    <div class="stats-row">
       <span class="stat-badge">Total: <strong><?= $total_events ?></strong></span>
-      <span class="stat-badge" style="border-color:#bbf7d0;">
-        Published: <strong style="color:#16a34a;"><?= $published_events ?></strong>
+      <span class="stat-badge stat-badge-published">
+        Published: <strong class="stat-num-organizer-pub"><?= $published_events ?></strong>
       </span>
       <?php if ($pending_events > 0): ?>
-        <span class="stat-badge" style="border-color:#ffedd5; color:#c2410c;">
+        <span class="stat-badge stat-badge-pending">
           Pending Approval: <strong><?= $pending_events ?></strong>
         </span>
       <?php endif; ?>
       <?php if ($rejected_events > 0): ?>
-        <span class="stat-badge" style="border-color:#fecdd3; color:#be123c;">
+        <span class="stat-badge stat-badge-rejected">
           Rejected: <strong><?= $rejected_events ?></strong>
         </span>
       <?php endif; ?>
@@ -166,7 +166,7 @@ $total_guests     = array_sum(array_column($my_events, 'guest_count'));
         </svg>
         <input type="text" id="event-search" placeholder="Search events by title or location..." oninput="filterEvents(this.value)">
       </div>
-      <span style="font-size:13px; color:var(--text-muted);" id="event-count"><?= $total_events ?> event<?= $total_events !== 1 ? 's' : '' ?></span>
+      <span class="event-count-label" id="event-count"><?= $total_events ?> event<?= $total_events !== 1 ? 's' : '' ?></span>
     </div>
     <?php endif; ?>
 
@@ -186,9 +186,9 @@ $total_guests     = array_sum(array_column($my_events, 'guest_count'));
           $search_val = strtolower($event['title'] . ' ' . $event['location']);
         ?>
         <div class="organizer-card" data-search="<?= htmlspecialchars($search_val) ?>">
-          <div style="flex:1; min-width:0;">
-            <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
-              <h3 class="org-event-title" style="margin:0;"><?= htmlspecialchars($event['title']) ?></h3>
+          <div class="org-event-body">
+            <div class="org-event-header">
+              <h3 class="org-event-title"><?= htmlspecialchars($event['title']) ?></h3>
               <span class="badge <?= $bc ?>"><?= ucfirst($event['status']) ?></span>
             </div>
             <div class="org-meta-row">
@@ -206,7 +206,7 @@ $total_guests     = array_sum(array_column($my_events, 'guest_count'));
               <div class="stat-number"><?= max(0, (int)$event['capacity'] - (int)$event['guest_count']) ?></div>
               <div class="stat-label">Spots Left</div>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div class="org-event-actions">
               <a href="../shared/view_attendees.php?event_id=<?= $event['id'] ?>" class="btn-action-outline btn-sm">Attendees</a>
               <?php if (!$is_past): ?>
                 <a href="../organizer/edit_event.php?id=<?= $event['id'] ?>" class="btn-action-outline btn-sm">Edit</a>
@@ -215,7 +215,7 @@ $total_guests     = array_sum(array_column($my_events, 'guest_count'));
                 <a href="../shared/view_feedback.php?event_id=<?= $event['id'] ?>" class="btn-action-outline btn-sm">Feedback</a>
               <?php endif; ?>
               <a href="../organizer/delete_event.php?id=<?= $event['id'] ?>"
-                 class="btn-sm" style="display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;background:#fff1f2;color:#be123c;border:1px solid #fecdd3;transition:background .18s;"
+                 class="btn-danger-soft"
                  onclick="return confirm('Delete this event? This cannot be undone.');">Delete</a>
             </div>
           </div>
@@ -230,7 +230,7 @@ $total_guests     = array_sum(array_column($my_events, 'guest_count'));
     </div>
 
     <div class="no-results-msg" id="no-results-msg">
-      <strong style="font-size:15px; color:var(--text-main);">No events found</strong>
+      <strong class="empty-event-label">No events found</strong>
       <p>Try a different search term.</p>
     </div>
 

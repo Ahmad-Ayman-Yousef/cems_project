@@ -29,7 +29,7 @@ $events = $stmt->fetchAll();
       <a href="dashboard.php" class="btn-back">&larr; Dashboard</a>
     </div>
     <div class="nav-center">
-      <a href="<?= dashboard_url() ?>" style="display:flex;align-items:center;gap:8px;text-decoration:none;">
+      <a href="<?= dashboard_url() ?>" class="nav-logo-link">
   <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="32" height="32" rx="8" fill="#6366f1"/>
     <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
@@ -37,7 +37,7 @@ $events = $stmt->fetchAll();
     <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
     <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
   </svg>
-  <span style="font-size:16px; font-weight:700; color:#1a1a2e; letter-spacing:-0.3px;">CEMS</span>
+  <span class="nav-logo-text">CEMS</span>
 </a>
     </div>
     <div class="nav-right">
@@ -49,7 +49,7 @@ $events = $stmt->fetchAll();
   <main class="container">
     <div class="page-header-row">
       <div>
-        <h1 class="dash-title" style="margin-top:30px;">Club Events</h1>
+        <h1 class="dash-title page-title">Club Events</h1>
         <p class="dash-subtitle">View and manage all your hosted activities.</p>
       </div>
       <a href="../organizer/create_event.php" class="btn-create-new btn-primary">+ Create New Event</a>
@@ -85,7 +85,7 @@ $events = $stmt->fetchAll();
               <div class="stat-number"><?= max(0, (int)$event['capacity'] - (int)$event['guest_count']) ?></div>
               <div class="stat-label">Spots Left</div>
             </div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="event-action-row">
               <a href="../shared/view_attendees.php?event_id=<?= $event['id'] ?>" class="btn-action-outline">Attendees</a>
               <?php if (!$is_past): ?>
                 <a href="../organizer/edit_event.php?id=<?= $event['id'] ?>" class="btn-action-outline">Edit</a>
@@ -94,7 +94,7 @@ $events = $stmt->fetchAll();
                 <a href="../shared/view_feedback.php?event_id=<?= $event['id'] ?>" class="btn-action-outline">Feedback</a>
               <?php endif; ?>
               <a href="../organizer/delete_event.php?id=<?= $event['id'] ?>"
-                 class="btn-action-outline" style="color:#ef4444;border-color:#fecaca;"
+                 class="btn-action-outline btn-delete-ann"
                  onclick="return confirm('Delete this event? This cannot be undone.');">Delete</a>
             </div>
           </div>

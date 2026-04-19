@@ -32,7 +32,7 @@ $events = $pdo->query("
       <a href="dashboard.php" class="btn-back">&larr; Dashboard</a>
     </div>
     <div class="nav-center">
-      <a href="<?= dashboard_url() ?>" style="display:flex;align-items:center;gap:8px;text-decoration:none;">
+      <a href="<?= dashboard_url() ?>" class="nav-logo-link">
   <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="32" height="32" rx="8" fill="#6366f1"/>
     <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
@@ -40,7 +40,7 @@ $events = $pdo->query("
     <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
     <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
   </svg>
-  <span style="font-size:16px; font-weight:700; color:#1a1a2e; letter-spacing:-0.3px;">CEMS</span>
+  <span class="nav-logo-text">CEMS</span>
 </a>
     </div>
     <div class="nav-right">
@@ -50,7 +50,7 @@ $events = $pdo->query("
   </nav>
 
   <main class="container">
-    <h1 class="dash-title" style="margin-top:30px;">Published Events</h1>
+    <h1 class="dash-title page-title">Published Events</h1>
     <p class="dash-subtitle">All live events currently visible to students across the platform.</p>
 
     <div class="table-card">
@@ -74,11 +74,11 @@ $events = $pdo->query("
               <td>
                 <?= htmlspecialchars($event['organizer_name']) ?>
                 <?php if ($event['organizer_role'] === 'club_admin'): ?>
-                  <span class="badge badge-published" style="margin-left:6px; font-size:11px;">Club</span>
+                  <span class="badge badge-published badge-role">Club</span>
                 <?php elseif ($event['organizer_role'] === 'event_organizer'): ?>
-                  <span class="badge badge-pending" style="margin-left:6px; font-size:11px;">Organizer</span>
+                  <span class="badge badge-pending badge-role">Organizer</span>
                 <?php else: ?>
-                  <span class="badge" style="margin-left:6px; font-size:11px;"><?= htmlspecialchars(ucfirst($event['organizer_role'])) ?></span>
+                  <span class="badge badge-role"><?= htmlspecialchars(ucfirst($event['organizer_role'])) ?></span>
                 <?php endif; ?>
               </td>
               <td><?= htmlspecialchars(date('M d, Y', strtotime($event['event_date']))) ?></td>
@@ -96,12 +96,12 @@ $events = $pdo->query("
                 <?php
                   $color = ($rem !== null && $rem === 0) ? 'color:#dc2626; font-weight:600;' : '';
                 ?>
-                <span style="<?= $color ?>"><?= $reg ?><?= $orig_cap !== null ? ' / ' . $orig_cap : '' ?></span>
+                <span class="<?= $color ? 'reg-full' : '' ?>"><?= $reg ?><?= $orig_cap !== null ? ' / ' . $orig_cap : '' ?></span>
               </td>
               <td class="action-buttons">
-                <a href="../shared/view_attendees.php?event_id=<?= (int)$event['id'] ?>" class="btn-action btn-approve" style="text-decoration:none; white-space:nowrap;">Attendees</a>
+                <a href="../shared/view_attendees.php?event_id=<?= (int)$event['id'] ?>" class="btn-action btn-approve btn-action-nowrap">Attendees</a>
                 <?php if (strtotime($event['event_date']) < time()): ?>
-                  <a href="../shared/view_feedback.php?event_id=<?= (int)$event['id'] ?>" class="btn-action-outline btn-sm" style="text-decoration:none; white-space:nowrap;">Feedback</a>
+                  <a href="../shared/view_feedback.php?event_id=<?= (int)$event['id'] ?>" class="btn-action-outline btn-sm btn-action-nowrap">Feedback</a>
                 <?php endif; ?>
               </td>
             </tr>

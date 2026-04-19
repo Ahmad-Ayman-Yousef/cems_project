@@ -1,6 +1,6 @@
 <?php
 session_start();
-// if they have already logged in then go to their dashboard
+// If already logged in, redirect to their dashboard
 if (!empty($_SESSION['user_id'])) {
     $url = match ($_SESSION['user_role'] ?? '') {
         'system_admin'    => 'admin/dashboard.php',
@@ -304,7 +304,7 @@ $error = htmlspecialchars($_GET['error'] ?? '');
       <div class="login-form-wrap">
 
         <!-- Mobile-only logo -->
-        <div style="display:none; align-items:center; gap:10px; margin-bottom:32px;" class="mobile-logo">
+        <div class="mobile-logo">
           <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect width="32" height="32" rx="8" fill="#6366f1"/>
             <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
@@ -312,7 +312,7 @@ $error = htmlspecialchars($_GET['error'] ?? '');
             <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
             <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
           </svg>
-          <span style="font-size:18px; font-weight:800; color:#0f172a; letter-spacing:-0.4px;">CEMS</span>
+          <span class="mobile-logo-text">CEMS</span>
         </div>
 
         <h1 class="login-title">Welcome back</h1>

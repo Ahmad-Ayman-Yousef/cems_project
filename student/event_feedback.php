@@ -172,7 +172,7 @@ $csrf = csrf_token();
       <a href="<?= htmlspecialchars($back_link) ?>" class="btn-back">&larr; Back</a>
     </div>
     <div class="nav-center">
-      <a href="<?= dashboard_url() ?>" style="display:flex;align-items:center;gap:8px;text-decoration:none;">
+      <a href="<?= dashboard_url() ?>" class="nav-logo-link">
   <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="32" height="32" rx="8" fill="#6366f1"/>
     <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
@@ -180,27 +180,27 @@ $csrf = csrf_token();
     <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
     <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
   </svg>
-  <span style="font-size:16px; font-weight:700; color:#1a1a2e; letter-spacing:-0.3px;">CEMS</span>
+  <span class="nav-logo-text">CEMS</span>
 </a>
     </div>
     <div class="nav-right">
-      <span style="font-size:14px; color:var(--text-main);">
+      <span class="nav-welcome">
         Welcome, <strong><?= htmlspecialchars($_SESSION['user_name']) ?></strong>
       </span>
       <a href="../logout.php" class="btn-logout">Logout</a>
     </div>
   </nav>
 
-  <main class="container" style="margin-top:30px;">
+  <main class="container feedback-container">
 
     <?php if ($msg === 'thanks'): ?>
-      <div class="alert alert-success" style="max-width:600px; margin:0 auto 24px;">
+      <div class="alert alert-success feedback-alert-centered">
         Your feedback has been submitted successfully.
       </div>
     <?php endif; ?>
 
     <?php if (!empty($errors)): ?>
-      <div class="alert alert-warning" style="max-width:600px; margin:0 auto 24px;">
+      <div class="alert alert-warning feedback-alert-centered">
         <?php foreach ($errors as $e): ?>
           <div><?= htmlspecialchars($e) ?></div>
         <?php endforeach; ?>
@@ -215,22 +215,22 @@ $csrf = csrf_token();
         &nbsp;|&nbsp; Location: <?= htmlspecialchars($event['location']) ?>
       </p>
 
-      <h3 style="font-size:1.15rem; font-weight:600; margin:0 0 20px; color:var(--text-main);">
+      <h3 class="feedback-form-title">
         <?= htmlspecialchars($event['title']) ?>
       </h3>
 
       <?php if ($existing): ?>
         <!-- Already submitted — read-only view -->
-        <div class="alert alert-success" style="margin-bottom:20px;">
+        <div class="alert alert-success">
           You have already submitted feedback for this event.
         </div>
 
         <label class="form-label">Your Rating</label>
-        <div class="readonly-stars" style="margin-bottom:20px;">
+        <div class="readonly-stars readonly-stars-wrap">
           <?php for ($i = 1; $i <= 5; $i++): ?>
             <span class="<?= $i <= (int)$existing['rating'] ? 'star-filled' : 'star-empty' ?>">&#9733;</span>
           <?php endfor; ?>
-          <span style="font-size:0.9rem; color:var(--text-muted); margin-left:8px; align-self:center;">
+          <span class="readonly-rating-label">
             <?= (int)$existing['rating'] ?> / 5
           </span>
         </div>
@@ -253,7 +253,7 @@ $csrf = csrf_token();
         <form method="POST" action="event_feedback.php?event_id=<?= $event_id ?>">
           <?= csrf_field() ?>
 
-          <label class="form-label">Star Rating <span style="color:#ef4444;">*</span></label>
+          <label class="form-label">Star Rating <span class="rating-required">*</span></label>
           <div class="star-rating" role="group" aria-label="Star rating">
             <?php for ($i = 5; $i >= 1; $i--): ?>
               <input type="radio" id="star<?= $i ?>" name="rating" value="<?= $i ?>" required
@@ -262,11 +262,11 @@ $csrf = csrf_token();
             <?php endfor; ?>
           </div>
 
-          <label class="form-label" for="comment">Comment <span style="color:var(--text-muted); font-weight:400;">(optional)</span></label>
+          <label class="form-label" for="comment">Comment <span class="comment-optional">(optional)</span></label>
           <textarea id="comment" name="comment" class="form-textarea"
                     placeholder="Share your experience..."><?= htmlspecialchars($_POST['comment'] ?? '') ?></textarea>
 
-          <button type="submit" class="btn-primary" style="margin-top:20px; width:100%; padding:12px; font-size:1rem; border-radius:10px;">
+          <button type="submit" class="btn-primary btn-submit-feedback">
             Submit Feedback
           </button>
         </form>
@@ -281,11 +281,11 @@ $csrf = csrf_token();
         ?>
         <?php if ($just_submitted): ?>
           <label class="form-label">Your Rating</label>
-          <div class="readonly-stars" style="margin-bottom:20px;">
+          <div class="readonly-stars readonly-stars-wrap">
             <?php for ($i = 1; $i <= 5; $i++): ?>
               <span class="<?= $i <= (int)$just_submitted['rating'] ? 'star-filled' : 'star-empty' ?>">&#9733;</span>
             <?php endfor; ?>
-            <span style="font-size:0.9rem; color:var(--text-muted); margin-left:8px; align-self:center;">
+            <span class="readonly-rating-label">
               <?= (int)$just_submitted['rating'] ?> / 5
             </span>
           </div>

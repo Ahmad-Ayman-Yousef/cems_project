@@ -45,7 +45,7 @@ $csrf  = csrf_token();
       <a href="dashboard.php" class="btn-back">&larr; Dashboard</a>
     </div>
     <div class="nav-center">
-      <a href="<?= dashboard_url() ?>" style="display:flex;align-items:center;gap:8px;text-decoration:none;">
+      <a href="<?= dashboard_url() ?>" class="nav-logo-link">
   <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="32" height="32" rx="8" fill="#6366f1"/>
     <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
@@ -53,7 +53,7 @@ $csrf  = csrf_token();
     <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
     <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
   </svg>
-  <span style="font-size:16px; font-weight:700; color:#1a1a2e; letter-spacing:-0.3px;">CEMS</span>
+  <span class="nav-logo-text">CEMS</span>
 </a>
     </div>
     <div class="nav-right">
@@ -65,7 +65,7 @@ $csrf  = csrf_token();
   <main class="container">
     <div class="page-header-row">
       <div>
-        <h1 class="dash-title" style="margin-top:30px;">User Management</h1>
+        <h1 class="dash-title page-title">User Management</h1>
       </div>
       <div class="header-actions">
         <span class="stat-badge">Total: <strong><?= count($users) ?></strong></span>
@@ -107,7 +107,7 @@ $csrf  = csrf_token();
             <td><?= date('M d, Y', strtotime($u['created_at'])) ?></td>
             <td>
               <?php if ($u['id'] !== (int)$_SESSION['user_id']): ?>
-                <form method="POST" style="display:inline;"
+                <form method="POST" class="form-inline"
                       onsubmit="return confirm('Delete this user and all their data?');">
                   <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($csrf) ?>">
                   <input type="hidden" name="delete_id"  value="<?= (int)$u['id'] ?>">

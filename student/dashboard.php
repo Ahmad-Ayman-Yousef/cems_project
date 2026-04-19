@@ -278,7 +278,7 @@ $csrf  = csrf_token();
       <span class="admin-badge badge-student">Student</span>
     </div>
     <div class="nav-center">
-      <a href="<?= dashboard_url() ?>" style="display:flex;align-items:center;gap:8px;text-decoration:none;">
+      <a href="<?= dashboard_url() ?>" class="nav-logo-link">
   <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="32" height="32" rx="8" fill="#6366f1"/>
     <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
@@ -286,11 +286,11 @@ $csrf  = csrf_token();
     <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
     <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
   </svg>
-  <span style="font-size:16px; font-weight:700; color:#1a1a2e; letter-spacing:-0.3px;">CEMS</span>
+  <span class="nav-logo-text">CEMS</span>
 </a>
     </div>
     <div class="nav-right">
-      <span style="font-size:14px; color:var(--text-main);">
+      <span class="nav-welcome">
         Welcome, <strong><?= htmlspecialchars($_SESSION['user_name']) ?></strong>
         <a href="../profile.php" class="btn-profile">Profile</a>
       </span>
@@ -298,7 +298,7 @@ $csrf  = csrf_token();
     </div>
   </nav>
 
-  <main class="container" style="margin-top:20px;">
+  <main class="container main-top-sm">
 
     <?php if ($error): ?>
       <div class="alert alert-warning"><?= htmlspecialchars(urldecode($error)) ?></div>
@@ -352,13 +352,13 @@ $csrf  = csrf_token();
       </div>
 
       <!-- Upcoming Events -->
-      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+      <div class="event-header-row">
         <div>
           <h1 class="dash-title">Upcoming Events</h1>
           <p class="dash-subtitle">Discover workshops, seminars, and club activities happening at Alfaisal.</p>
         </div>
         <?php if (count($events) > 0): ?>
-          <span style="font-size:13px; color:var(--text-muted);" id="event-count-label"><?= count($events) ?> event<?= count($events) !== 1 ? 's' : '' ?></span>
+          <span class="event-count-label" id="event-count-label"><?= count($events) ?> event<?= count($events) !== 1 ? 's' : '' ?></span>
         <?php endif; ?>
       </div>
 
@@ -431,8 +431,8 @@ $csrf  = csrf_token();
 
       <!-- Past Events Section -->
       <?php if (count($past_events) > 0): ?>
-        <h2 class="section-label" style="margin-top:36px;">Past Events</h2>
-        <p class="dash-subtitle" style="margin-bottom:16px;">Events you attended — share your feedback!</p>
+        <h2 class="section-label past-events-header">Past Events</h2>
+        <p class="dash-subtitle past-events-subtitle">Events you attended — share your feedback!</p>
         <div class="past-events-list">
           <?php foreach ($past_events as $pe): ?>
           <div class="past-event-row">
@@ -464,14 +464,14 @@ $csrf  = csrf_token();
     <div id="tab-clubs" class="dash-tab-panel">
       <h1 class="dash-title">My Clubs</h1>
       <p class="dash-subtitle">Browse and join university clubs, or manage your existing memberships.</p>
-      <div style="margin-top:24px;">
+      <div class="tab-links-wrap">
         <a href="browse_clubs.php" class="tab-link-card">
           <span>Browse &amp; Join Clubs</span>
-          <span style="font-size:1.2rem; color:var(--text-muted);">&#8250;</span>
+          <span class="tab-link-arrow">&#8250;</span>
         </a>
         <a href="my_events.php" class="tab-link-card">
           <span>My Event Schedule</span>
-          <span style="font-size:1.2rem; color:var(--text-muted);">&#8250;</span>
+          <span class="tab-link-arrow">&#8250;</span>
         </a>
       </div>
     </div>
@@ -480,10 +480,10 @@ $csrf  = csrf_token();
     <div id="tab-announcements" class="dash-tab-panel">
       <h1 class="dash-title">Announcements</h1>
       <p class="dash-subtitle">Stay up to date with the latest club news and announcements.</p>
-      <div style="margin-top:24px;">
+      <div class="tab-links-wrap">
         <a href="announcements.php" class="tab-link-card">
           <span>View All Announcements</span>
-          <span style="font-size:1.2rem; color:var(--text-muted);">&#8250;</span>
+          <span class="tab-link-arrow">&#8250;</span>
         </a>
       </div>
     </div>

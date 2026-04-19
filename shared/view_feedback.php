@@ -226,7 +226,7 @@ $back_link = match($user_role) {
       <a href="<?= htmlspecialchars($back_link) ?>" class="btn-back">&larr; Back to Events</a>
     </div>
     <div class="nav-center">
-      <a href="<?= dashboard_url() ?>" style="display:flex;align-items:center;gap:8px;text-decoration:none;">
+      <a href="<?= dashboard_url() ?>" class="nav-logo-link">
   <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="32" height="32" rx="8" fill="#6366f1"/>
     <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
@@ -234,21 +234,21 @@ $back_link = match($user_role) {
     <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
     <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
   </svg>
-  <span style="font-size:16px; font-weight:700; color:#1a1a2e; letter-spacing:-0.3px;">CEMS</span>
+  <span class="nav-logo-text">CEMS</span>
 </a>
     </div>
     <div class="nav-right">
-      <span style="font-size:14px; color:var(--text-main);">
+      <span class="nav-welcome">
         Welcome, <strong><?= htmlspecialchars($_SESSION['user_name']) ?></strong>
       </span>
       <a href="../logout.php" class="btn-logout">Logout</a>
     </div>
   </nav>
 
-  <main class="container" style="margin-top:28px;">
-    <div class="page-header-row" style="margin-bottom:24px;">
+  <main class="container main-top-md">
+    <div class="page-header-row feedback-page-header">
       <div>
-        <h1 class="dash-title" style="margin-top:30px;">Event Feedback</h1>
+        <h1 class="dash-title page-title">Event Feedback</h1>
         <p class="dash-subtitle"><?= htmlspecialchars($event['title']) ?> &mdash;
           <?= date('M d, Y', strtotime($event['event_date'])) ?>
           &nbsp;|&nbsp; <?= htmlspecialchars($event['location']) ?>
@@ -265,7 +265,7 @@ $back_link = match($user_role) {
           <div class="avg-label"><?= $total_responses ?> response<?= $total_responses !== 1 ? 's' : '' ?></div>
         </div>
         <div>
-          <h3 style="font-size:0.9rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em; margin:0 0 14px;">Rating Breakdown</h3>
+          <h3 class="rating-section-label">Rating Breakdown</h3>
           <ul class="breakdown-list">
             <?php for ($star = 5; $star >= 1; $star--): ?>
               <?php $cnt = $breakdown[$star] ?? 0; ?>
@@ -286,7 +286,7 @@ $back_link = match($user_role) {
       <div class="table-card">
         <div class="table-card-header">
           <h3>Individual Responses</h3>
-          <span style="font-size:0.82rem; color:var(--text-muted);"><?= $total_responses ?> total</span>
+          <span class="announcement-meta"><?= $total_responses ?> total</span>
         </div>
         <table class="data-table">
           <thead>
@@ -299,9 +299,9 @@ $back_link = match($user_role) {
           <tbody>
             <?php foreach ($responses as $resp): ?>
             <tr>
-              <td style="white-space:nowrap; color:var(--text-muted); font-size:0.85rem;">
+              <td class="response-date-cell">
                 <?= date('M d, Y', strtotime($resp['submitted_at'])) ?><br>
-                <span style="font-size:0.78rem;"><?= date('h:i A', strtotime($resp['submitted_at'])) ?></span>
+                <span class="response-time"><?= date('h:i A', strtotime($resp['submitted_at'])) ?></span>
               </td>
               <td>
                 <span class="rating-stars-inline">
@@ -309,7 +309,7 @@ $back_link = match($user_role) {
                     <span class="<?= $i <= (int)$resp['rating'] ? '' : 'star-empty' ?>">&#9733;</span>
                   <?php endfor; ?>
                 </span>
-                <span style="font-size:0.8rem; color:var(--text-muted); margin-left:4px;"><?= (int)$resp['rating'] ?>/5</span>
+                <span class="response-rating-label"><?= (int)$resp['rating'] ?>/5</span>
               </td>
               <td class="comment-cell">
                 <?php if (!empty($resp['comment'])): ?>

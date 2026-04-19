@@ -57,7 +57,7 @@ $csrf = csrf_token();
       <a href="<?= $dashboard ?>" class="btn-back">&larr; Back to Dashboard</a>
     </div>
     <div class="nav-center">
-      <a href="<?= dashboard_url() ?>" style="display:flex;align-items:center;gap:8px;text-decoration:none;">
+      <a href="<?= dashboard_url() ?>" class="nav-logo-link">
   <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="32" height="32" rx="8" fill="#6366f1"/>
     <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
@@ -65,7 +65,7 @@ $csrf = csrf_token();
     <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
     <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
   </svg>
-  <span style="font-size:16px; font-weight:700; color:#1a1a2e; letter-spacing:-0.3px;">CEMS</span>
+  <span class="nav-logo-text">CEMS</span>
 </a>
     </div>
     <div class="nav-right">
@@ -84,34 +84,34 @@ $csrf = csrf_token();
       <?= $msg ?>
 
       <!-- Read-only info section -->
-      <div style="margin-bottom:20px;">
+      <div class="profile-field-group">
         <div class="field">
           <label>Full Name</label>
           <input type="text" value="<?= htmlspecialchars($user['full_name']) ?>" disabled
-                 style="background:#f1f5f9; color:#64748b;">
+                 class="input-readonly">
         </div>
 
         <div class="field">
           <label>Email Address</label>
           <input type="text" value="<?= htmlspecialchars($user['email']) ?>" disabled
-                 style="background:#f1f5f9; color:#64748b;">
+                 class="input-readonly">
         </div>
 
         <div class="field">
           <label>Role</label>
           <input type="text" value="<?= ucfirst(str_replace('_', ' ', $user['role'])) ?>" disabled
-                 style="background:#f1f5f9; color:#64748b;">
+                 class="input-readonly">
         </div>
       </div>
 
       <!-- Password change form -->
-      <div style="border-top:1px solid var(--border-color); padding-top:20px;">
-        <h3 style="font-size:16px; margin:0 0 15px; color:var(--text-main);">Change Password</h3>
+      <div class="section-divider">
+        <h3 class="section-divider-title">Change Password</h3>
         <form class="form" method="POST">
           <?= csrf_field() ?>
 
           <div class="field">
-            <label>New Password <span style="font-weight:normal; color:#64748b;">(min. 8 characters)</span></label>
+            <label>New Password <span class="label-hint">(min. 8 characters)</span></label>
             <input type="password" name="password" placeholder="Enter new password" required>
           </div>
 
@@ -120,7 +120,7 @@ $csrf = csrf_token();
             <input type="password" name="confirm_password" placeholder="Confirm new password" required>
           </div>
 
-          <button type="submit" class="btn-primary" style="margin-top:10px;">Update Password</button>
+          <button type="submit" class="btn-primary btn-submit">Update Password</button>
         </form>
       </div>
     </div>

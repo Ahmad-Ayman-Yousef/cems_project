@@ -1399,3 +1399,727 @@ select {
   .form-card { padding: 20px; }
   .dash-title { font-size: 20px; }
 }
+
+
+/* ============================================================
+   Extracted from inline styles — do not add inline styles to PHP
+   ============================================================ */
+
+/* Nav logo link */
+.nav-logo-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.nav-logo-text {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a2e;
+  letter-spacing: -0.3px;
+}
+
+/* Nav welcome text */
+.nav-welcome {
+  font-size: 14px;
+  color: var(--text-main);
+}
+
+/* Page header / title spacing */
+.page-title {
+  margin-top: 30px;
+}
+
+/* Stat badges — vertical layout (used on dashboards) */
+.stat-badge-v {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: auto;
+  padding: 14px 20px;
+  gap: 4px;
+}
+
+.stat-badge-v .stat-num {
+  font-size: 26px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.stat-badge-v .stat-label {
+  font-size: 12px !important;
+  color: var(--text-muted) !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.stat-num-primary  { color: var(--primary); }
+.stat-num-main     { color: var(--text-main); }
+.stat-num-warning  { color: var(--warning-text); }
+.stat-num-accent   { color: var(--accent); }
+.stat-num-organizer{ color: var(--color-organizer); }
+.stat-badge-v.border-warning { border-color: var(--warning-border); }
+.stat-badge-v.border-accent  { border-color: #ede9fe; }
+
+/* Stats row wrapper */
+.stats-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 20px 0 24px;
+}
+
+/* Analytics stat cards */
+.analytics-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 20px;
+  margin: 25px 0;
+}
+
+.analytics-stat-card {
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 25px;
+  text-align: center;
+}
+
+.analytics-stat-num {
+  font-size: 36px;
+  font-weight: 800;
+}
+
+.analytics-stat-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.analytics-stat-num.color-primary    { color: var(--primary); }
+.analytics-stat-num.color-published  { color: #16a34a; }
+.analytics-stat-num.color-pending    { color: #c2410c; }
+.analytics-stat-num.color-accent     { color: #9333ea; }
+
+/* Member growth bar chart */
+.growth-chart {
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 30px;
+  margin-bottom: 60px;
+}
+
+.growth-chart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  height: 120px;
+}
+
+.growth-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+
+.growth-bar-value {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.growth-bar-fill {
+  width: 100%;
+  background: var(--primary);
+  border-radius: 4px 4px 0 0;
+}
+
+.growth-bar-month {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Fill rate bar (analytics table) */
+.fill-rate-cell {
+  min-width: 140px;
+}
+
+.fill-rate-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fill-rate-bar-bg {
+  flex: 1;
+  background: #f1f5f9;
+  border-radius: 6px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.fill-rate-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+}
+
+.fill-rate-pct {
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 36px;
+}
+
+/* Table — date cell no-wrap */
+.td-date {
+  white-space: nowrap;
+}
+
+/* Admin card — no underline link wrapper */
+.admin-card-link {
+  text-decoration: none;
+}
+
+/* Card icon box colour variants */
+.icon-box-green  { background: #ecfdf5; color: #059669; }
+.icon-box-purple { background: #f5f3ff; color: #8b5cf6; }
+.icon-box-indigo { background: #eef2ff; color: #6366f1; }
+.icon-box-amber  { background: #fffbeb; color: #d97706; }
+
+/* Card action link text */
+.card-action-link-primary  { font-size: 13px; font-weight: 600; color: var(--primary);      margin-top: auto; }
+.card-action-link-accent   { font-size: 13px; font-weight: 600; color: var(--accent);       margin-top: auto; }
+.card-action-link-success  { font-size: 13px; font-weight: 600; color: var(--success-text); margin-top: auto; }
+.card-action-link-amber    { font-size: 13px; font-weight: 600; color: #d97706;             margin-top: auto; }
+
+/* Club dashboard nav left */
+.nav-left-club {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-club-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-main);
+}
+
+/* Dashboard cards grid */
+.dash-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+/* Inline form (approve/reject buttons side by side) */
+.form-inline {
+  display: inline;
+}
+
+/* Delete button — danger style */
+.btn-danger-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  background: #fff1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+  transition: background 0.18s;
+}
+
+.btn-danger-soft:hover {
+  background: #fecdd3;
+}
+
+/* Organizer dashboard — event card body */
+.org-event-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.org-event-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.org-event-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Organizer dashboard stat badges */
+.stat-badge-published { border-color: #bbf7d0; }
+.stat-badge-pending   { border-color: #ffedd5; color: #c2410c; }
+.stat-badge-rejected  { border-color: #fecdd3; color: #be123c; }
+
+/* Organizer dashboard event count label */
+.event-count-label {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Organizer dashboard empty state */
+.empty-event-label {
+  font-size: 15px;
+  color: var(--text-main);
+}
+
+/* Profile / settings — readonly field */
+.input-readonly {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+/* Profile — password section separator */
+.section-divider {
+  border-top: 1px solid var(--border-color);
+  padding-top: 20px;
+}
+
+.section-divider-title {
+  font-size: 16px;
+  margin: 0 0 15px;
+  color: var(--text-main);
+}
+
+/* Form — label hint text */
+.label-hint {
+  font-weight: normal;
+  color: #64748b;
+}
+
+/* Form — field helper text */
+.field-hint {
+  font-size: 0.82rem;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+/* Form — submit margin */
+.btn-submit {
+  margin-top: 10px;
+}
+
+/* Club code field (hidden by default) */
+.club-code-field {
+  display: none;
+}
+
+/* Club code input */
+.input-uppercase {
+  text-transform: uppercase;
+}
+
+/* Announcements card */
+.announcement-card {
+  margin-bottom: 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.announcement-inner {
+  width: 100%;
+}
+
+.announcement-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.announcement-title {
+  font-size: 1rem;
+}
+
+.announcement-meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.announcement-body {
+  margin-top: 10px;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.btn-delete-ann {
+  color: #ef4444;
+  border-color: #fecaca;
+}
+
+/* New announcement form card */
+.announcement-form-card {
+  margin-bottom: 30px;
+}
+
+.announcement-form-inner {
+  width: 100%;
+}
+
+.announcement-form-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+/* Manage events — event action buttons row */
+.event-action-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Browse clubs — badge sizing */
+.badge-sm {
+  font-size: 10px;
+  padding: 2px 8px;
+}
+
+/* Browse clubs — status variants */
+.btn-member-pending  { background: #fff7ed; color: #c2410c; border-color: #ffedd5; }
+.btn-member-declined { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+
+/* Browse clubs — no results */
+.no-results-msg {
+  display: none;
+}
+
+/* Browse clubs — search wrapper */
+.search-input-constrained {
+  max-width: 340px;
+}
+
+/* Browse clubs / student — page header */
+.page-header-top {
+  margin-top: 30px;
+}
+
+/* Student dashboard */
+.container-top {
+  margin-top: 20px;
+}
+
+.past-events-header {
+  margin-top: 36px;
+}
+
+.past-events-subtitle {
+  margin-bottom: 16px;
+}
+
+.tab-link-arrow {
+  font-size: 1.2rem;
+  color: var(--text-muted);
+}
+
+/* Student my_events — past event row opacity */
+.event-row-past {
+  opacity: 0.65;
+}
+
+.date-box-past {
+  background: #f3f4f6;
+  color: #9ca3af;
+}
+
+/* Student my_events — btn with inline flex */
+.btn-inline-flex {
+  display: inline-flex;
+  margin-top: 16px;
+  width: auto;
+  padding: 0 24px;
+}
+
+/* Event feedback page */
+.feedback-container {
+  margin-top: 30px;
+}
+
+.feedback-alert-centered {
+  max-width: 600px;
+  margin: 0 auto 24px;
+}
+
+.feedback-form-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0 0 20px;
+  color: var(--text-main);
+}
+
+.readonly-stars-wrap {
+  margin-bottom: 20px;
+}
+
+.readonly-rating-label {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-left: 8px;
+  align-self: center;
+}
+
+.rating-required {
+  color: #ef4444;
+}
+
+.comment-optional {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.btn-submit-feedback {
+  margin-top: 20px;
+  width: 100%;
+  padding: 12px;
+  font-size: 1rem;
+  border-radius: 10px;
+}
+
+/* view_feedback — layout */
+.feedback-main {
+  margin-top: 28px;
+}
+
+.feedback-page-header {
+  margin-bottom: 24px;
+}
+
+.rating-section-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 14px;
+}
+
+.response-total-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.response-date-cell {
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.response-time {
+  font-size: 0.78rem;
+}
+
+.response-rating-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+
+/* view_attendees — number column */
+.th-num {
+  width: 50px;
+}
+
+.td-print-separator {
+  border-bottom: 1px solid #ddd;
+}
+
+/* Logs page — pagination */
+.pagination-wrap {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+}
+
+.pagination-link {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Logs table cells */
+.td-log-date {
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.td-log-email {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.td-log-detail {
+  font-size: 13px;
+}
+
+.td-log-ip {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Logs filter form */
+.filter-form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.filter-select-wrap {
+  min-width: 180px;
+}
+
+.filter-select {
+  height: 40px;
+  padding: 0 30px 0 12px;
+  font-size: 13px;
+}
+
+/* admin published events — badge margin */
+.badge-role {
+  margin-left: 6px;
+  font-size: 11px;
+}
+
+/* Published events — registration highlight */
+.reg-full {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+/* Published events action buttons */
+.btn-action-nowrap {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* view_feedback — main container top spacing */
+.main-top-md {
+  margin-top: 28px;
+}
+
+/* Sections */
+.section-top {
+  margin-top: 30px;
+}
+
+.table-card-bottom {
+  margin-bottom: 40px;
+}
+
+.table-card-bottom-lg {
+  margin-bottom: 60px;
+}
+
+/* Profile form spacing */
+.profile-field-group {
+  margin-bottom: 20px;
+}
+
+/* admin dashboard — nav welcome */
+.nav-welcome-admin {
+  font-size: 14px;
+  color: var(--text-main);
+}
+
+/* Mobile logo (login page) */
+.mobile-logo {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.mobile-logo-text {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.4px;
+}
+
+/* Club dashboard — alert margin */
+.alert-mt {
+  margin: 16px 0;
+}
+
+/* Admin approve clubs — table card margin */
+.table-card-mb {
+  margin-bottom: 40px;
+}
+
+/* create/edit event — file input */
+.file-input {
+  padding: 6px 0;
+  font-size: 0.93rem;
+}
+
+/* edit event — current banner preview */
+.banner-preview-wrap {
+  margin-bottom: 10px;
+}
+
+.banner-preview-img {
+  max-height: 120px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.remove-banner-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+/* Organizer public_events / student pages — main container */
+.main-top-sm {
+  margin-top: 20px;
+}
+
+/* Club dashboard — club header block */
+.club-header-block {
+  margin-top: 30px;
+  margin-bottom: 8px;
+}
+
+/* Club dashboard — pending members inline badge */
+.pending-badge-inline {
+  color: var(--warning-text);
+}
+
+/* Stat badge — orange border variant */
+.stat-badge-orange {
+  border-color: #ffedd5;
+  color: #c2410c;
+}
+
+/* Additional extracted classes */
+.stat-num-organizer-pub { color: #16a34a; }
+.th-event-details { width: 38%; }
+.event-header-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.tab-links-wrap { margin-top: 24px; }

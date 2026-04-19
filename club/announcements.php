@@ -77,7 +77,7 @@ $csrf = csrf_token();
       <span class="admin-badge badge-club-nav">Club Manager</span>
     </div>
     <div class="nav-center">
-      <a href="<?= dashboard_url() ?>" style="display:flex;align-items:center;gap:8px;text-decoration:none;">
+      <a href="<?= dashboard_url() ?>" class="nav-logo-link">
   <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="32" height="32" rx="8" fill="#6366f1"/>
     <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
@@ -85,11 +85,11 @@ $csrf = csrf_token();
     <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
     <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
   </svg>
-  <span style="font-size:16px; font-weight:700; color:#1a1a2e; letter-spacing:-0.3px;">CEMS</span>
+  <span class="nav-logo-text">CEMS</span>
 </a>
     </div>
     <div class="nav-right">
-      <span style="font-size:14px; color:var(--text-main);">
+      <span class="nav-welcome">
         Welcome, <strong><?= htmlspecialchars($display_name) ?></strong>
         <a href="../profile.php" class="btn-profile">Profile</a>
       </span>
@@ -97,10 +97,10 @@ $csrf = csrf_token();
     </div>
   </nav>
 
-  <main class="container" style="margin-top:30px;">
+  <main class="container feedback-container">
     <div class="page-header-row">
       <div>
-        <h1 class="dash-title" style="margin-top:30px;">Announcements</h1>
+        <h1 class="dash-title page-title">Announcements</h1>
         <p class="dash-subtitle">Post updates and news to your club members.</p>
       </div>
       <div class="header-actions">
@@ -121,9 +121,9 @@ $csrf = csrf_token();
     <?php endif; ?>
 
     <!-- Create Announcement Form -->
-    <div class="organizer-card" style="margin-bottom:30px;">
-      <div style="width:100%;">
-        <h2 style="font-size:1.1rem; font-weight:600; margin-bottom:16px;">New Announcement</h2>
+    <div class="organizer-card announcement-form-card">
+      <div class="announcement-inner">
+        <h2 class="announcement-form-title">New Announcement</h2>
         <form method="POST" action="announcements.php">
           <?= csrf_field() ?>
           <input type="hidden" name="action" value="create">
@@ -139,7 +139,7 @@ $csrf = csrf_token();
               value="<?= htmlspecialchars($_POST['title'] ?? '') ?>"
               required>
           </div>
-          <div class="form-group" style="margin-top:14px;">
+          <div class="form-group">
             <label for="body" class="form-label">Message</label>
             <textarea
               id="body"
@@ -149,7 +149,7 @@ $csrf = csrf_token();
               placeholder="Write your announcement here..."
               required><?= htmlspecialchars($_POST['body'] ?? '') ?></textarea>
           </div>
-          <div style="margin-top:16px;">
+          <div class="field">
             <button type="submit" class="btn-primary">Post Announcement</button>
           </div>
         </form>
@@ -161,12 +161,12 @@ $csrf = csrf_token();
 
     <?php if (count($announcements) > 0): ?>
       <?php foreach ($announcements as $ann): ?>
-        <div class="organizer-card" style="margin-bottom:16px; flex-direction:column; align-items:flex-start; gap:10px;">
-          <div style="width:100%;">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+        <div class="organizer-card announcement-card">
+          <div class="announcement-inner">
+            <div class="announcement-header">
               <div>
-                <strong style="font-size:1rem;"><?= htmlspecialchars($ann['title']) ?></strong>
-                <div style="font-size:0.82rem; color:var(--text-muted); margin-top:3px;">
+                <strong class="announcement-title"><?= htmlspecialchars($ann['title']) ?></strong>
+                <div class="announcement-meta">
                   <?= date('M d, Y', strtotime($ann['created_at'])) ?>
                 </div>
               </div>
@@ -175,12 +175,12 @@ $csrf = csrf_token();
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="announcement_id" value="<?= (int)$ann['id'] ?>">
-                <button type="submit" class="btn-action-outline" style="color:#ef4444; border-color:#fecaca;">
+                <button type="submit" class="btn-action-outline btn-delete-ann">
                   Delete
                 </button>
               </form>
             </div>
-            <p style="margin-top:10px; white-space:pre-wrap; line-height:1.6;"><?= htmlspecialchars($ann['body']) ?></p>
+            <p class="announcement-body"><?= htmlspecialchars($ann['body']) ?></p>
           </div>
         </div>
       <?php endforeach; ?>

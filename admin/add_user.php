@@ -71,7 +71,7 @@ $csrf = csrf_token();
       <a href="manage_users.php" class="btn-back">&larr; Back to Users</a>
     </div>
     <div class="nav-center">
-      <a href="<?= dashboard_url() ?>" style="display:flex;align-items:center;gap:8px;text-decoration:none;">
+      <a href="<?= dashboard_url() ?>" class="nav-logo-link">
   <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="32" height="32" rx="8" fill="#6366f1"/>
     <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
@@ -79,7 +79,7 @@ $csrf = csrf_token();
     <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
     <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
   </svg>
-  <span style="font-size:16px; font-weight:700; color:#1a1a2e; letter-spacing:-0.3px;">CEMS</span>
+  <span class="nav-logo-text">CEMS</span>
 </a>
     </div>
     <div class="nav-right">
@@ -106,7 +106,7 @@ $csrf = csrf_token();
           <input type="email" name="email" placeholder="user@alfaisal.edu" required>
         </div>
         <div class="field">
-          <label>Password <span style="font-weight:normal;color:#64748b;">(min. 8 characters)</span></label>
+          <label>Password <span class="label-hint">(min. 8 characters)</span></label>
           <input type="password" name="password" placeholder="Temporary password" required>
         </div>
         <div class="field">
@@ -121,19 +121,19 @@ $csrf = csrf_token();
           </div>
         </div>
 
-        <div class="field" id="club-code-field" style="display:none;">
-          <label>Club Code <span style="font-weight:normal;color:#64748b;">(max 10 characters, uppercase alphanumeric)</span></label>
+        <div class="field" id="club-code-field" class="club-code-field">
+          <label>Club Code <span class="label-hint">(max 10 characters, uppercase alphanumeric)</span></label>
           <input type="text" name="club_code" id="club-code-input"
                  placeholder="e.g. AIC, GDC, ROBO"
                  maxlength="10"
-                 style="text-transform:uppercase;"
+                 class="input-uppercase"
                  oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
-          <p style="font-size:0.82rem;color:#94a3b8;margin-top:4px;">
+          <p class="field-hint">
             Short identifier for the club, shown to students when browsing.
           </p>
         </div>
 
-        <button type="submit" class="btn-primary" style="margin-top:10px;">Create User</button>
+        <button type="submit" class="btn-primary btn-submit">Create User</button>
       </form>
     </div>
   </main>
