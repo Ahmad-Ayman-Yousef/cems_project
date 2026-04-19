@@ -1,12 +1,8 @@
 <?php
-/**
- * helpers.php — Shared utility functions for CEMS
- */
+// Shared functions
 
-/**
- * Generate a CSRF token and store in session.
- * Call this once per page load, embed the result in every form.
- */
+// This is to stop the CSRF attack using a CSRF token
+// This is a random token the server checks the token if it matches then ok if not then the fake request gets rejected
 function csrf_token(): string {
     if (empty($_SESSION['csrf_token'])) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
