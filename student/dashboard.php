@@ -7,7 +7,9 @@ require_once '../core/helpers.php';
 require_role('student');
 $student_id = (int)$_SESSION['user_id'];
 
-// Upcoming events: public events OR members-only club events where student has approved membership
+// left join on club memberships to find a membership row for the student 
+// and also to show the event if it is public or members only
+// this is so member only event are invisible to students who aren't a member
 $events_stmt = $pdo->prepare("
     SELECT events.*,
            IFNULL(users.club_name, users.full_name) AS organizer_name,
@@ -26,12 +28,13 @@ $events_stmt = $pdo->prepare("
 $events_stmt->execute([$student_id]);
 $events = $events_stmt->fetchAll();
 
-// Student's current registrations (for RSVP state)
+// fetch all the event IDs the student have rigistered
 $reg_stmt = $pdo->prepare("SELECT event_id FROM registrations WHERE user_id = ?");
 $reg_stmt->execute([$student_id]);
 $my_registrations = $reg_stmt->fetchAll(PDO::FETCH_COLUMN);
 
-// Past events the student is registered for (for feedback)
+// fetch past events that the student rsvped
+// also checks which ones have feedbacks already submitted
 $past_stmt = $pdo->prepare("
     SELECT events.*,
            IFNULL(users.club_name, users.full_name) AS organizer_name
@@ -47,14 +50,17 @@ $past_stmt = $pdo->prepare("
 $past_stmt->execute([$student_id]);
 $past_events = $past_stmt->fetchAll();
 
-// Check which past events already have feedback submitted
+// check which past events already have feedback submitted
 $feedback_check_stmt = $pdo->prepare("SELECT event_id FROM event_feedback WHERE user_id = ?");
 $feedback_check_stmt->execute([$student_id]);
 $already_feedback = $feedback_check_stmt->fetchAll(PDO::FETCH_COLUMN);
 
+// read msg and error from the url and generates CSRF token 
+// the messages from the url are from the register.php and cancel_regestration.php
 $msg   = $_GET['msg']   ?? '';
 $error = $_GET['error'] ?? '';
 $csrf  = csrf_token();
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -64,6 +70,8 @@ $csrf  = csrf_token();
   <title>Student Dashboard | CEMS</title>
   <link rel="stylesheet" href="../assets/css/style.css?v=6">
 </head>
+
+<!--nav bar-->
 <body>
   <nav class="dash-nav">
     <div class="nav-left">
@@ -85,6 +93,7 @@ $csrf  = csrf_token();
 
   <main class="container main-top-sm">
 
+    <!--flash msges after event action-->
     <?php if ($error): ?>
       <div class="alert alert-warning"><?= htmlspecialchars(urldecode($error)) ?></div>
     <?php elseif ($msg === 'success'): ?>
@@ -97,17 +106,7 @@ $csrf  = csrf_token();
       <div class="alert alert-success">Your registration has been cancelled.</div>
     <?php endif; ?>
 
-    <!-- Tab Bar -->
-    <div class="dash-tabs" role="tablist">
-      <button class="dash-tab-btn active" role="tab" aria-selected="true"
-              onclick="switchTab('events', this)">Events</button>
-      <button class="dash-tab-btn" role="tab" aria-selected="false"
-              onclick="switchTab('clubs', this)">My Clubs</button>
-      <button class="dash-tab-btn" role="tab" aria-selected="false"
-              onclick="switchTab('announcements', this)">Announcements</button>
-    </div>
-
-    <!-- Tab 1: Events -->
+    <!--events tab-->
     <div id="tab-events" class="dash-tab-panel active">
 
       <!-- Quick Actions (3 cards) -->
@@ -119,7 +118,6 @@ $csrf  = csrf_token();
           </div>
           <div>
             <h3>Browse Clubs</h3>
-            <p>Request membership in university clubs.</p>
           </div>
         </a>
         <a href="my_events.php" class="action-card-3 secondary-card-3">
@@ -128,7 +126,6 @@ $csrf  = csrf_token();
           </div>
           <div>
             <h3>My Schedule</h3>
-            <p>View your upcoming event timeline.</p>
           </div>
         </a>
         <a href="announcements.php" class="action-card-3 tertiary-card-3">
@@ -136,8 +133,7 @@ $csrf  = csrf_token();
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
           </div>
           <div>
-            <h3>Announcements</h3>
-            <p>Read the latest club announcements.</p>
+            <h3>Club Announcements</h3>
           </div>
         </a>
       </div>
@@ -165,7 +161,7 @@ $csrf  = csrf_token();
           <?php foreach ($events as $event): ?>
           <div class="event-card" data-search="<?= htmlspecialchars(strtolower($event['title'] . ' ' . $event['location'] . ' ' . $event['organizer_name'])) ?>">
             <?php if (!empty($event['media_path'])): ?>
-              <img src="<?= htmlspecialchars($event['media_path']) ?>"
+              <img src="<?= htmlspecialchars('../' . $event['media_path']) ?>"
                    alt="<?= htmlspecialchars($event['title']) ?>"
                    class="event-card-img">
             <?php endif; ?>
@@ -221,7 +217,6 @@ $csrf  = csrf_token();
       <!-- Past Events Section -->
       <?php if (count($past_events) > 0): ?>
         <h2 class="section-label past-events-header">Past Events</h2>
-        <p class="dash-subtitle past-events-subtitle">Events you attended — share your feedback!</p>
         <div class="past-events-list">
           <?php foreach ($past_events as $pe): ?>
           <div class="past-event-row">
@@ -248,35 +243,6 @@ $csrf  = csrf_token();
       <?php endif; ?>
 
     </div><!-- end tab-events -->
-
-    <!-- Tab 2: My Clubs -->
-    <div id="tab-clubs" class="dash-tab-panel">
-      <h1 class="dash-title">My Clubs</h1>
-      <p class="dash-subtitle">Browse and join university clubs, or manage your existing memberships.</p>
-      <div class="tab-links-wrap">
-        <a href="browse_clubs.php" class="tab-link-card">
-          <span>Browse &amp; Join Clubs</span>
-          <span class="tab-link-arrow">&#8250;</span>
-        </a>
-        <a href="my_events.php" class="tab-link-card">
-          <span>My Event Schedule</span>
-          <span class="tab-link-arrow">&#8250;</span>
-        </a>
-      </div>
-    </div>
-
-    <!-- Tab 3: Announcements -->
-    <div id="tab-announcements" class="dash-tab-panel">
-      <h1 class="dash-title">Announcements</h1>
-      <p class="dash-subtitle">Stay up to date with the latest club news and announcements.</p>
-      <div class="tab-links-wrap">
-        <a href="announcements.php" class="tab-link-card">
-          <span>View All Announcements</span>
-          <span class="tab-link-arrow">&#8250;</span>
-        </a>
-      </div>
-    </div>
-
   </main>
 
   <footer class="footer">&copy; 2026 CEMS &mdash; Alfaisal University</footer>
@@ -297,33 +263,6 @@ $csrf  = csrf_token();
       if (noRes) noRes.style.display = (visible === 0 && q !== '') ? 'block' : 'none';
       if (label) label.textContent = visible + ' event' + (visible !== 1 ? 's' : '');
     }
-
-    function switchTab(tabName, btn) {
-      // Hide all panels
-      document.querySelectorAll('.dash-tab-panel').forEach(function(p) {
-        p.classList.remove('active');
-      });
-      // Deactivate all tab buttons
-      document.querySelectorAll('.dash-tab-btn').forEach(function(b) {
-        b.classList.remove('active');
-        b.setAttribute('aria-selected', 'false');
-      });
-      // Show selected panel
-      document.getElementById('tab-' + tabName).classList.add('active');
-      // Activate button
-      btn.classList.add('active');
-      btn.setAttribute('aria-selected', 'true');
-    }
-
-    // Activate tab from URL hash on page load
-    (function() {
-      var hash = window.location.hash;
-      if (hash === '#clubs') {
-        switchTab('clubs', document.querySelectorAll('.dash-tab-btn')[1]);
-      } else if (hash === '#announcements') {
-        switchTab('announcements', document.querySelectorAll('.dash-tab-btn')[2]);
-      }
-    })();
   </script>
 </body>
 </html>

@@ -46,7 +46,8 @@ $error = htmlspecialchars($_GET['error'] ?? '');
           <?= $error ?>
         </div>
       <?php endif; ?>
-
+      
+        <!--autocomplete means the user can save the password in the browser-->
       <form method="POST" action="login.php" autocomplete="on">
         <div class="login-field">
           <label for="email">Email address</label>
@@ -74,7 +75,7 @@ $error = htmlspecialchars($_GET['error'] ?? '');
         <button type="submit" class="login-submit">Sign In</button>
 
         <p class="login-help">
-          Need access? Contact your club admin or system administrator.
+          Need access? Contact system administrator.
         </p>
       </form>
 
