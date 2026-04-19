@@ -6,7 +6,7 @@ require_once '../core/auth_check.php';
 require_role('event_organizer');
 $organizer_id = (int)$_SESSION['user_id'];
 
-// Fetch events with guest count
+// get events and registrations 
 $stmt = $pdo->prepare("
     SELECT events.*,
            (SELECT COUNT(*) FROM registrations WHERE registrations.event_id = events.id) AS guest_count
@@ -80,7 +80,7 @@ $total_guests     = array_sum(array_column($my_events, 'guest_count'));
       border-radius: 10px;
     }
     .no-results-msg p { margin: 6px 0 0; font-size: 13px; }
-    /* meta row icons replaced with SVG-like text labels */
+    /* event info labels */
     .meta-icon-label {
       display: inline-flex;
       align-items: center;
@@ -119,7 +119,7 @@ $total_guests     = array_sum(array_column($my_events, 'guest_count'));
 
   <main class="container">
 
-    <!-- Page Header -->
+    <!-- Header -->
     <div class="page-header-row">
       <div>
         <h1 class="dash-title">My Events</h1>
@@ -132,7 +132,7 @@ $total_guests     = array_sum(array_column($my_events, 'guest_count'));
       </div>
     </div>
 
-    <!-- Stats Row -->
+    <!-- Stats -->
     <div class="stats-row">
       <span class="stat-badge">Total: <strong><?= $total_events ?></strong></span>
       <span class="stat-badge stat-badge-published">
@@ -158,7 +158,7 @@ $total_guests     = array_sum(array_column($my_events, 'guest_count'));
     <?php endif; ?>
 
     <?php if ($total_events > 0): ?>
-    <!-- Toolbar: search + count -->
+    <!-- search bar -->
     <div class="toolbar-row">
       <div class="search-bar-wrap">
         <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
