@@ -71,7 +71,7 @@ if (!function_exists('dashboard_url')) { // to prevent function already declared
     }
 }
 
-// basc input sanitization for user inputs
+// basc input sanitization for user inputs removes the PHP or HTML tags
 function clean(string $value): string {
     return trim(strip_tags($value));
 }
