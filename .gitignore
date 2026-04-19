@@ -1,0 +1,18 @@
+# Database credentials — NEVER upload this
+core/db.php
+
+# Uploaded files (user content)
+uploads/events/*
+!uploads/events/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor folders
+.vscode/
+.idea/
+
+# PHP error logs
+*.log
+error_log
