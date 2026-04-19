@@ -1,184 +1,198 @@
 <?php
+// Start session so the current admin can be identified
 session_start();
+
+// Initialize the database connection and other shared functions
 require_once '../core/db.php';
 require_once '../core/auth_check.php';
 require_once '../core/helpers.php';
 
+// Validte that only the system admin can access 
 require_role('system_admin');
 
-// Handle approve/reject/delete via POST
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['id'])) {
-    csrf_verify();
-    $id     = (int)$_POST['id'];
-    $action = $_POST['action'];
+// Freedback message 
+$msg = '';
 
+// Handle admin actions 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['user_id'], $_POST['action'])) { 
+
+    // Validate CSRF token 
+    csrf_verify();
+
+    $user_id = (int)$_POST['user_id'];
+    $action  = $_POST['action'];
+
+    // If admin approved the club then 
+    if ($action === 'approve') {
+        $pdo->prepare(" 
+            UPDATE users
+            SET club_status = 'approved'
+            WHERE id = ? AND role = 'club_admin'
+        ")->execute([$user_id]); // execute to update the database
+
+        log_action( // Record the approval action in the logs
+            $pdo,
+            'approve_club',
+            "Approved club admin ID $user_id",
+            (int)$_SESSION['user_id']
+        );
+
+        $msg = 'approved';
+    }
+
+    // If admin rejected the club then 
+    if ($action === 'reject') {
+        $pdo->prepare("
+            UPDATE users
+            SET club_status = 'rejected'
+            WHERE id = ? AND role = 'club_admin'
+        ")->execute([$user_id]); 
+
+        log_action( // Record the rejection action in the logs
+            $pdo,
+            'reject_club',
+            "Rejected club admin ID $user_id",
+            (int)$_SESSION['user_id']
+        );
+        // Feedback message 
+        $msg = 'rejected';
+    }
+
+    // Handle the deleton of club admin
     if ($action === 'delete') {
-        $pdo->prepare("DELETE FROM users WHERE id = ? AND role = 'club_admin'")->execute([$id]);
-        log_action($pdo, 'delete_club', "Admin deleted club user ID $id", (int)$_SESSION['user_id']);
-        redirect('approve_clubs.php?msg=deleted');
-    } else {
-        $status = ($action === 'approve') ? 'approved' : 'rejected';
-        $pdo->prepare("UPDATE users SET club_status = ? WHERE id = ? AND role = 'club_admin'")->execute([$status, $id]);
-        log_action($pdo, $action . '_club', "Admin {$status} club ID $id", (int)$_SESSION['user_id']);
-        redirect('approve_clubs.php?msg=updated');
+        $pdo->prepare("
+            DELETE FROM users
+            WHERE id = ? AND role = 'club_admin'
+        ")->execute([$user_id]);
+
+        log_action(
+            $pdo,
+            'delete_club',
+            "Deleted club admin ID $user_id",
+            (int)$_SESSION['user_id']
+        );
+
+        $msg = 'deleted';
     }
 }
 
-// Fetch pending clubs
-$pending = $pdo->query("
-    SELECT id, full_name, email, club_name, club_status, created_at
-    FROM users
-    WHERE role = 'club_admin' AND club_status = 'pending'
-    ORDER BY created_at DESC
-")->fetchAll();
-
-// Also fetch all clubs for a full overview
-$all_clubs = $pdo->query("
-    SELECT id, full_name, email, club_name, club_status, created_at
+// Retrieve all club admin accounts waiting for review.
+$stmt = $pdo->query("
+    SELECT *
     FROM users
     WHERE role = 'club_admin'
-    ORDER BY club_status ASC, club_name ASC
-")->fetchAll();
+    ORDER BY created_at DESC
+");
 
-$csrf = csrf_token();
+$clubs = $stmt->fetchAll(); // Display the pending club accounts 
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Basic page metadata and stylesheet -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Approve Clubs | CEMS</title>
   <link rel="stylesheet" href="../assets/css/style.css?v=6">
 </head>
 <body>
+
+  <!-- Top navigation bar -->
   <nav class="dash-nav admin-nav">
     <div class="nav-left">
       <a href="dashboard.php" class="btn-back">&larr; Dashboard</a>
     </div>
+
+    <!-- Center logo -->
     <div class="nav-center">
       <a href="<?= dashboard_url() ?>" class="nav-logo-link">
-  <img src="../assets/images/cems-logo.png" alt="CEMS" class="nav-logo" style="height:32px;width:auto;">
-</a>
+        <span class="nav-logo-text">CEMS</span>
+      </a>
     </div>
+
+    <!-- Logout action -->
     <div class="nav-right">
-      <span><strong><?= htmlspecialchars($_SESSION['user_name']) ?></strong></span>
       <a href="../logout.php" class="btn-logout">Logout</a>
     </div>
   </nav>
 
+  <!-- Main content -->
   <main class="container">
-    <h1 class="dash-title page-title">Club Approvals</h1>
-    <p class="dash-subtitle">Review and approve new club registrations before they go live.</p>
 
-    <?php if (isset($_GET['msg']) && $_GET['msg'] === 'deleted'): ?>
-      <div class="alert alert-success">Club deleted successfully.</div>
-    <?php elseif (isset($_GET['msg']) && $_GET['msg'] === 'updated'): ?>
-      <div class="alert alert-success">Club status updated successfully.</div>
+    <!-- Page title -->
+    <h1 class="dash-title page-title">Club Approval Requests</h1>
+    <p class="dash-subtitle">Review club manager accounts and update their status.</p>
+
+    <!-- Feedback messages -->
+    <?php if ($msg === 'approved'): ?>
+      <div class="alert alert-success">Club approved successfully.</div>
     <?php endif; ?>
 
-    <!-- Pending Clubs -->
-    <h2 class="section-label">Pending Review</h2>
-    <div class="table-card table-card-bottom">
-      <?php if (count($pending) > 0): ?>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Club Name</th>
-              <th>Manager</th>
-              <th>Email</th>
-              <th>Submitted</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php foreach ($pending as $club): ?>
-            <tr>
-              <td><strong><?= htmlspecialchars($club['club_name'] ?: '(Not set)') ?></strong></td>
-              <td><?= htmlspecialchars($club['full_name']) ?></td>
-              <td><?= htmlspecialchars($club['email']) ?></td>
-              <td><?= date('M d, Y', strtotime($club['created_at'])) ?></td>
-              <td><span class="badge badge-pending">Pending</span></td>
-              <td>
-                <div class="action-buttons">
-                  <form method="POST" class="form-inline">
-                    <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($csrf) ?>">
-                    <input type="hidden" name="id" value="<?= (int)$club['id'] ?>">
-                    <input type="hidden" name="action" value="approve">
-                    <button type="submit" class="btn-action btn-approve">Approve</button>
-                  </form>
-                  <form method="POST" class="form-inline">
-                    <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($csrf) ?>">
-                    <input type="hidden" name="id" value="<?= (int)$club['id'] ?>">
-                    <input type="hidden" name="action" value="reject">
-                    <button type="submit" class="btn-action btn-reject">Reject</button>
-                  </form>
-                </div>
-              </td>
-            </tr>
-            <?php endforeach; ?>
-          </tbody>
-        </table>
-      <?php else: ?>
-        <div class="empty-state">
-          <h3>No Pending Clubs</h3>
-          <p>All club applications have been reviewed.</p>
-        </div>
-      <?php endif; ?>
-    </div>
+    <?php if ($msg === 'rejected'): ?>
+      <div class="alert alert-danger">Club rejected successfully.</div>
+    <?php endif; ?>
 
-    <!-- All Clubs Overview -->
-    <h2 class="section-label">All Clubs</h2>
+    <?php if ($msg === 'deleted'): ?>
+      <div class="alert alert-danger">Club account deleted successfully.</div>
+    <?php endif; ?>
+
+    <!-- Clubs table -->
     <div class="table-card">
-      <?php if (count($all_clubs) > 0): ?>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Club Name</th>
-              <th>Manager</th>
-              <th>Email</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php foreach ($all_clubs as $club): ?>
-            <tr>
-              <td><strong><?= htmlspecialchars($club['club_name'] ?: '(Not set)') ?></strong></td>
-              <td><?= htmlspecialchars($club['full_name']) ?></td>
-              <td><?= htmlspecialchars($club['email']) ?></td>
-              <td>
-                <?php
-                  $bc = match($club['club_status']) {
-                      'approved' => 'badge-published',
-                      'rejected' => 'badge-rejected',
-                      default    => 'badge-pending',
-                  };
-                ?>
-                <span class="badge <?= $bc ?>"><?= ucfirst($club['club_status'] ?? 'pending') ?></span>
-              </td>
-              <td>
-                <form method="POST" class="form-inline"
-                      onsubmit="return confirm('Delete club &quot;<?= htmlspecialchars(addslashes($club['club_name'] ?: 'this club'), ENT_QUOTES) ?>&quot; and all associated data? This cannot be undone.');">
-                  <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($csrf) ?>">
-                  <input type="hidden" name="id" value="<?= (int)$club['id'] ?>">
-                  <input type="hidden" name="action" value="delete">
-                  <button type="submit" class="btn-action btn-reject">Delete</button>
-                </form>
-              </td>
-            </tr>
-            <?php endforeach; ?>
-          </tbody>
-        </table>
-      <?php else: ?>
-        <div class="empty-state">
-          <h3>No Clubs in System</h3>
-          <p>No club manager accounts have been created yet.</p>
-        </div>
-      <?php endif; ?>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Club Code</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+
+        <!-- Render one row per club account -->
+        <?php foreach ($clubs as $club): ?>
+          <tr>
+            <td><?= htmlspecialchars($club['full_name']) ?></td>
+            <td><?= htmlspecialchars($club['email']) ?></td>
+            <td><?= htmlspecialchars($club['club_code']) ?></td>
+            <td><?= htmlspecialchars($club['club_status']) ?></td>
+            <td>
+
+              <!-- Approve form -->
+              <form method="POST" class="form-inline">
+                <?= csrf_field(); ?>
+                <input type="hidden" name="user_id" value="<?= (int)$club['id'] ?>">
+                <input type="hidden" name="action" value="approve">
+                <button type="submit" class="btn-primary">Approve</button>
+              </form>
+
+              <!-- Reject form -->
+              <form method="POST" class="form-inline">
+                <?= csrf_field(); ?>
+                <input type="hidden" name="user_id" value="<?= (int)$club['id'] ?>">
+                <input type="hidden" name="action" value="reject">
+                <button type="submit" class="btn-delete">Reject</button>
+              </form>
+
+              <!-- Delete form -->
+              <form method="POST" class="form-inline">
+                <?= csrf_field(); ?>
+                <input type="hidden" name="user_id" value="<?= (int)$club['id'] ?>">
+                <input type="hidden" name="action" value="delete">
+                <button type="submit" class="btn-delete">Delete</button>
+              </form>
+
+            </td>
+          </tr>
+        <?php endforeach; ?>
+
+        </tbody>
+      </table>
     </div>
   </main>
 
+  <!-- Footer -->
   <footer class="footer">&copy; 2026 CEMS &mdash; Alfaisal University</footer>
 </body>
 </html>

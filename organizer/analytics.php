@@ -7,7 +7,7 @@ require_role('event_organizer');
 
 $organizer_id = (int)$_SESSION['user_id'];
 
-// Per-event stats
+// stats for each event 
 $events = $pdo->prepare("
     SELECT
         events.id,
@@ -16,8 +16,7 @@ $events = $pdo->prepare("
         events.status,
         events.capacity AS spots_left,
         COUNT(registrations.id) AS registered,
-        -- original_capacity: remaining spots + currently registered + any cancellations
-        -- Since capacity is decremented on RSVP and incremented on cancel, current_capacity + registered = original
+        -- estimate original capacity from current capacity + registrations
         (events.capacity + COUNT(registrations.id)) AS original_capacity
     FROM events
     LEFT JOIN registrations ON events.id = registrations.event_id
@@ -64,7 +63,7 @@ $pending_events      = count(array_filter($events, fn($e) => $e['status'] === 'p
     <h1 class="dash-title page-title">Event Analytics</h1>
     <p class="dash-subtitle">Performance overview across all your events.</p>
 
-    <!-- Summary Cards -->
+    <!-- Stats summary  -->
     <div class="analytics-stats-grid">
       <div class="analytics-stat-card">
         <div class="analytics-stat-num color-primary"><?= $total_events ?></div>
@@ -84,7 +83,7 @@ $pending_events      = count(array_filter($events, fn($e) => $e['status'] === 'p
       </div>
     </div>
 
-    <!-- Per-Event Table -->
+    <!-- All the Event Details  -->
     <h2 class="section-label section-top">Per-Event Breakdown</h2>
     <div class="table-card table-card-bottom-lg">
       <?php if (count($events) > 0): ?>

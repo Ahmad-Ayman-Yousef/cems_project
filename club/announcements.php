@@ -1,190 +1,132 @@
 <?php
+// Start the session so we can use the logged-in user's session data
 session_start();
+
+// Include the database connection file
 require_once '../core/db.php';
+
+// Include authentication and role-checking helpers
 require_once '../core/auth_check.php';
+
+// Include helper functions used across the project
 require_once '../core/helpers.php';
 
-require_role('club_admin');
+// Restrict this page so only students can access it
+require_role('student');
 
-$admin_id = (int)$_SESSION['user_id'];
+// Get the logged-in student's ID from the session
+$student_id = (int)$_SESSION['user_id'];
 
-// Fetch club display name
-$club_row = $pdo->prepare("SELECT IFNULL(club_name, full_name) AS display_name FROM users WHERE id = ?");
-$club_row->execute([$admin_id]);
-$display_name = $club_row->fetchColumn() ?: 'Club Manager';
+// Fetch announcements from clubs the student is an approved member of
+$ann_stmt = $pdo->prepare("
+    SELECT announcements.*,
+           IFNULL(users.club_name, users.full_name) AS club_name
+    FROM announcements
+    JOIN users ON announcements.club_admin_id = users.id
+    JOIN club_memberships ON club_memberships.club_admin_id = users.id
+        AND club_memberships.student_id = ?
+        AND club_memberships.status = 'approved'
+    ORDER BY announcements.created_at DESC
+");
 
-$errors  = [];
-$success = '';
+// Run the query for the current student
+$ann_stmt->execute([$student_id]);
 
-// Handle POST actions
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    csrf_verify();
+// Fetch all announcements into an array
+$all_announcements = $ann_stmt->fetchAll();
 
-    $action = $_POST['action'] ?? '';
-
-    if ($action === 'create') {
-        $title = clean($_POST['title'] ?? '');
-        $body  = trim($_POST['body'] ?? '');
-
-        if ($title === '') {
-            $errors[] = 'Title is required.';
-        } elseif (mb_strlen($title) > 200) {
-            $errors[] = 'Title must be 200 characters or fewer.';
-        }
-        if ($body === '') {
-            $errors[] = 'Body text is required.';
-        }
-
-        if (empty($errors)) {
-            $ins = $pdo->prepare("INSERT INTO announcements (club_admin_id, title, body) VALUES (?, ?, ?)");
-            $ins->execute([$admin_id, $title, $body]);
-            log_action($pdo, 'create_announcement', "Club admin $admin_id created announcement: $title", $admin_id);
-            $success = 'Announcement posted successfully.';
-        }
-
-    } elseif ($action === 'delete') {
-        $ann_id = (int)($_POST['announcement_id'] ?? 0);
-        if ($ann_id > 0) {
-            // Only delete own announcements
-            $del = $pdo->prepare("DELETE FROM announcements WHERE id = ? AND club_admin_id = ?");
-            $del->execute([$ann_id, $admin_id]);
-            if ($del->rowCount() > 0) {
-                log_action($pdo, 'delete_announcement', "Club admin $admin_id deleted announcement $ann_id", $admin_id);
-                $success = 'Announcement deleted.';
-            }
-        }
-    }
+// Group announcements by club name
+// This allows the page to show each club's announcements under its own heading
+$by_club = [];
+foreach ($all_announcements as $ann) {
+    $by_club[$ann['club_name']][] = $ann;
 }
-
-// Fetch all announcements for this club admin (reverse chronological)
-$ann_stmt = $pdo->prepare("SELECT * FROM announcements WHERE club_admin_id = ? ORDER BY created_at DESC");
-$ann_stmt->execute([$admin_id]);
-$announcements = $ann_stmt->fetchAll();
-
-$csrf = csrf_token();
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+
+  <!-- Responsive meta tag for mobile devices -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Announcements | CEMS</title>
+
+  <!-- Browser tab title -->
+  <title>Club Announcements | CEMS</title>
+
+  <!-- Main stylesheet -->
   <link rel="stylesheet" href="../assets/css/style.css?v=6">
 </head>
 <body>
-  <nav class="dash-nav club-nav">
+  <!-- Top navigation bar -->
+  <nav class="dash-nav">
     <div class="nav-left">
-      <span class="admin-badge badge-club-nav">Club Manager</span>
+      <!-- Back button to return to the student dashboard -->
+      <a href="dashboard.php" class="btn-back">&larr; Dashboard</a>
     </div>
+
     <div class="nav-center">
+      <!-- CEMS logo linked to the proper dashboard -->
       <a href="<?= dashboard_url() ?>" class="nav-logo-link">
   <img src="../assets/images/cems-logo.png" alt="CEMS" class="nav-logo" style="height:32px;width:auto;">
 </a>
     </div>
+
     <div class="nav-right">
       <span class="nav-welcome">
-        Welcome, <strong><?= htmlspecialchars($display_name) ?></strong>
+        <!-- Show the logged-in student's name safely -->
+        Welcome, <strong><?= htmlspecialchars($_SESSION['user_name']) ?></strong>
+
+        <!-- Link to edit/view profile -->
         <a href="../profile.php" class="btn-profile">Profile</a>
       </span>
+
+      <!-- Logout button -->
       <a href="../logout.php" class="btn-logout">Logout</a>
     </div>
   </nav>
 
+  <!-- Main page area -->
   <main class="container feedback-container">
-    <div class="page-header-row">
-      <div>
-        <h1 class="dash-title page-title">Announcements</h1>
-        <p class="dash-subtitle">Post updates and news to your club members.</p>
-      </div>
-      <div class="header-actions">
-        <a href="dashboard.php" class="btn-back">&larr; Back to Dashboard</a>
-      </div>
-    </div>
+    <h1 class="dash-title page-title">Club Announcements</h1>
+    <p class="dash-subtitle">Updates and news from your clubs.</p>
 
-    <?php if (!empty($errors)): ?>
-      <div class="alert alert-warning">
-        <?php foreach ($errors as $e): ?>
-          <div><?= htmlspecialchars($e) ?></div>
-        <?php endforeach; ?>
-      </div>
-    <?php endif; ?>
-
-    <?php if ($success !== ''): ?>
-      <div class="alert alert-success"><?= htmlspecialchars($success) ?></div>
-    <?php endif; ?>
-
-    <!-- Create Announcement Form -->
-    <div class="organizer-card announcement-form-card">
-      <div class="announcement-inner">
-        <h2 class="announcement-form-title">New Announcement</h2>
-        <form method="POST" action="announcements.php">
-          <?= csrf_field() ?>
-          <input type="hidden" name="action" value="create">
-          <div class="form-group">
-            <label for="title" class="form-label">Title</label>
-            <input
-              type="text"
-              id="title"
-              name="title"
-              class="form-input"
-              maxlength="200"
-              placeholder="e.g. Meeting this Friday at 5 PM"
-              value="<?= htmlspecialchars($_POST['title'] ?? '') ?>"
-              required>
-          </div>
-          <div class="form-group">
-            <label for="body" class="form-label">Message</label>
-            <textarea
-              id="body"
-              name="body"
-              class="form-input"
-              rows="5"
-              placeholder="Write your announcement here..."
-              required><?= htmlspecialchars($_POST['body'] ?? '') ?></textarea>
-          </div>
-          <div class="field">
-            <button type="submit" class="btn-primary">Post Announcement</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- Past Announcements -->
-    <h2 class="section-label">Past Announcements</h2>
-
-    <?php if (count($announcements) > 0): ?>
-      <?php foreach ($announcements as $ann): ?>
-        <div class="organizer-card announcement-card">
-          <div class="announcement-inner">
-            <div class="announcement-header">
-              <div>
-                <strong class="announcement-title"><?= htmlspecialchars($ann['title']) ?></strong>
-                <div class="announcement-meta">
-                  <?= date('M d, Y', strtotime($ann['created_at'])) ?>
-                </div>
-              </div>
-              <form method="POST" action="announcements.php"
-                    onsubmit="return confirm('Delete this announcement?');">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="delete">
-                <input type="hidden" name="announcement_id" value="<?= (int)$ann['id'] ?>">
-                <button type="submit" class="btn-action-outline btn-delete-ann">
-                  Delete
-                </button>
-              </form>
-            </div>
-            <p class="announcement-body"><?= htmlspecialchars($ann['body']) ?></p>
-          </div>
-        </div>
-      <?php endforeach; ?>
-    <?php else: ?>
+    <?php if (count($all_announcements) === 0): ?>
+      <!-- Empty state shown when there are no announcements to display -->
       <div class="empty-state">
         <h3>No announcements yet</h3>
-        <p>Use the form above to post your first update to club members.</p>
+        <p>No announcements yet. Join a club to see their updates.</p>
       </div>
+    <?php else: ?>
+      <!-- Loop through each club and show its announcements -->
+      <?php foreach ($by_club as $club_name => $anns): ?>
+        <h2 class="section-label section-top">
+          Club: <?= htmlspecialchars($club_name) ?>
+        </h2>
+
+        <!-- Loop through all announcements for the current club -->
+        <?php foreach ($anns as $ann): ?>
+          <div class="organizer-card announcement-card">
+            <div class="announcement-inner">
+              <div class="announcement-header">
+                <!-- Announcement title -->
+                <strong class="announcement-title"><?= htmlspecialchars($ann['title']) ?></strong>
+
+                <!-- Announcement creation date -->
+                <span class="announcement-meta">
+                  <?= date('M d, Y', strtotime($ann['created_at'])) ?>
+                </span>
+              </div>
+
+              <!-- Announcement body text -->
+              <p class="announcement-body"><?= htmlspecialchars($ann['body']) ?></p>
+            </div>
+          </div>
+        <?php endforeach; ?>
+      <?php endforeach; ?>
     <?php endif; ?>
   </main>
 
+  <!-- Footer -->
   <footer class="footer">&copy; 2026 CEMS &mdash; Alfaisal University</footer>
 </body>
 </html>

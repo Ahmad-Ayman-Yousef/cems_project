@@ -1,35 +1,60 @@
 <?php
+// Start the session so the page can access the logged-in admin's details.
 session_start();
+
+// initialize the database connection and role-based access control functions
+// required for this admin dashboard page
 require_once '../core/db.php';
 require_once '../core/auth_check.php';
 
+
+// Other user roles must not have access to this page
 require_role('system_admin');
 
+// Prepare a empty array to help in soring resluts of quires 
+
 $stats = [];
-$stats['users']          = $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
-$stats['events']         = $pdo->query("SELECT COUNT(*) FROM events")->fetchColumn();
+
+// Query to display the total number of users 
+$stats['users'] = $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
+
+// Query to display the total number of events 
+$stats['events'] = $pdo->query("SELECT COUNT(*) FROM events")->fetchColumn();
+
+// Query to count how many pending events 
 $stats['pending_events'] = $pdo->query("SELECT COUNT(*) FROM events WHERE status = 'pending'")->fetchColumn();
-$stats['pending_clubs']  = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'club_admin' AND club_status = 'pending'")->fetchColumn();
-$stats['clubs']          = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'club_admin'")->fetchColumn();
+
+// Query to count how many club manager accounts are still awaiting approval
+$stats['pending_clubs'] = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'club_admin' AND club_status = 'pending'")->fetchColumn();
+
+// Query to count the total number of club manager accounts 
+$stats['clubs'] = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'club_admin'")->fetchColumn();
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Basic page metadata and stylesheet -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>System Admin | CEMS</title>
   <link rel="stylesheet" href="../assets/css/style.css?v=6">
 </head>
 <body>
+
+  <!-- Top navigation bar for the system admini dashboard -->
   <nav class="dash-nav admin-nav">
     <div class="nav-left">
       <span class="admin-badge badge-admin-nav">System Admin</span>
     </div>
+
+    <!-- Center CEMS that links back to the main dashboard -->
     <div class="nav-center">
       <a href="<?= dashboard_url() ?>" class="nav-logo-link">
         <img src="../assets/images/cems-logo.png" alt="CEMS" class="nav-logo" style="height:32px;width:auto;">
       </a>
     </div>
+
+    <!-- Right-side navigation area -->
     <div class="nav-right">
       <span class="nav-welcome">
         Welcome, <strong><?= htmlspecialchars($_SESSION['user_name']) ?></strong>
@@ -39,11 +64,14 @@ $stats['clubs']          = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 
     </div>
   </nav>
 
+  <!-- Main dashboard content -->
   <main class="container">
+
+    <!-- Page title and short description -->
     <h1 class="dash-title page-title">System Control Panel</h1>
     <p class="dash-subtitle">Manage users, review events and clubs, and monitor platform activity.</p>
 
-    <!-- Stats Row -->
+    <!-- Summary statistic cards that give the admin a quick overview of the platform -->
     <div class="stats-row">
       <div class="stat-badge stat-badge-v">
         <span class="stat-num stat-num-primary"><?= $stats['users'] ?></span>
@@ -67,6 +95,7 @@ $stats['clubs']          = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 
       </div>
     </div>
 
+    <!-- Main admin navigation cards linking to the different management pages -->
     <div class="admin-grid">
       <a href="manage_users.php" class="admin-card admin-card-link">
         <div class="card-icon-box users-icon">
@@ -115,6 +144,7 @@ $stats['clubs']          = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 
     </div>
   </main>
 
+  <!-- Footer section -->
   <footer class="footer">&copy; 2026 CEMS &mdash; Alfaisal University</footer>
 </body>
 </html>
