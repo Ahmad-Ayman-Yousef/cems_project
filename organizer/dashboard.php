@@ -6,7 +6,7 @@ require_once '../core/auth_check.php';
 require_role('event_organizer');
 $organizer_id = (int)$_SESSION['user_id'];
 
-// get events and registrations 
+// Fetch events with guest count
 $stmt = $pdo->prepare("
     SELECT events.*,
            (SELECT COUNT(*) FROM registrations WHERE registrations.event_id = events.id) AS guest_count
@@ -31,65 +31,6 @@ $total_guests     = array_sum(array_column($my_events, 'guest_count'));
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Organizer Dashboard | CEMS</title>
   <link rel="stylesheet" href="../assets/css/style.css?v=6">
-  <style>
-    .search-bar-wrap {
-      position: relative;
-      flex: 1;
-      max-width: 600px;
-      min-width: 200px;
-    }
-    .search-bar-wrap svg {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      pointer-events: none;
-    }
-    .search-bar-wrap input {
-      padding-left: 38px;
-      height: 40px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-color);
-      font-size: 13px;
-      width: 100%;
-      background: #fff;
-      color: var(--text-main);
-      outline: none;
-      transition: border-color 0.18s, box-shadow 0.18s;
-    }
-    .search-bar-wrap input:focus {
-      border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px rgba(45,107,228,0.12);
-    }
-    .toolbar-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-    .no-results-msg {
-      display: none;
-      padding: 40px 20px;
-      text-align: center;
-      color: var(--text-muted);
-      background: white;
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-    }
-    .no-results-msg p { margin: 6px 0 0; font-size: 13px; }
-    /* event info labels */
-    .meta-icon-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-    .meta-icon-label strong { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-light); margin-right: 2px; }
-  </style>
 </head>
 <body>
   <nav class="dash-nav organizer-nav">
@@ -119,7 +60,7 @@ $total_guests     = array_sum(array_column($my_events, 'guest_count'));
 
   <main class="container">
 
-    <!-- Header -->
+    <!-- Page Header -->
     <div class="page-header-row">
       <div>
         <h1 class="dash-title">My Events</h1>
@@ -132,7 +73,7 @@ $total_guests     = array_sum(array_column($my_events, 'guest_count'));
       </div>
     </div>
 
-    <!-- Stats -->
+    <!-- Stats Row -->
     <div class="stats-row">
       <span class="stat-badge">Total: <strong><?= $total_events ?></strong></span>
       <span class="stat-badge stat-badge-published">
@@ -158,7 +99,7 @@ $total_guests     = array_sum(array_column($my_events, 'guest_count'));
     <?php endif; ?>
 
     <?php if ($total_events > 0): ?>
-    <!-- search bar -->
+    <!-- Toolbar: search + count -->
     <div class="toolbar-row">
       <div class="search-bar-wrap">
         <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

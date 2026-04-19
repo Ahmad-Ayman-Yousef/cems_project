@@ -27,19 +27,6 @@ $msg  = $_GET['msg'] ?? '';
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Schedule | CEMS</title>
   <link rel="stylesheet" href="../assets/css/style.css?v=6">
-  <style>
-    .organizer-tag {
-      display: inline-block;
-      font-size: 12px;
-      color: var(--text-muted);
-      background: #f4f6f9;
-      border: 1px solid var(--border-color);
-      border-radius: 99px;
-      padding: 2px 10px;
-      font-weight: 500;
-    }
-    .meta-dot { color: var(--text-light); margin: 0 4px; }
-  </style>
 </head>
 <body>
   <nav class="dash-nav">
