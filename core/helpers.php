@@ -25,7 +25,7 @@ function csrf_field(): string {
     return '<input type="hidden" name="_csrf_token" value="' . htmlspecialchars(csrf_token()) . '">';
 }
 
-// This function takes 4 inputs (database connection, action name, optional detail message, optional user ID) 
+// This function takes 4 inputs (database connection, action name, optional detail message, optional user ID)
 function log_action(PDO $pdo, string $action, string $detail = '', ?int $user_id = null): void {
     $ip = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? null;
     $stmt = $pdo->prepare(
