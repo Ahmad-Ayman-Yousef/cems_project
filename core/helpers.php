@@ -27,38 +27,40 @@ function csrf_field(): string {
 
 // This function takes 4 inputs (database connection, action name, optional detail message, optional user ID)
 function log_action(PDO $pdo, string $action, string $detail = '', ?int $user_id = null): void {
+    // http_x_...r this is the real ip when the server is behind a proxy remote_addr is the fallback direct connection
+    // This is stored so the admin can see where actions came from.   
+    // we try the 1st if null then the 2nd if again null then null
     $ip = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? null;
     $stmt = $pdo->prepare(
-        "INSERT INTO system_logs (user_id, action, detail, ip_address) VALUES (?, ?, ?, ?)"
+        "INSERT INTO system_logs (user_id, action, detail, ip_address) VALUES (?, ?, ?, ?)" // the ???? prevents SQL injection they get replaced safly by real values
     );
-    $stmt->execute([$user_id, $action, $detail, $ip]);
+    $stmt->execute([$user_id, $action, $detail, $ip]); // passing in the actual values to replace ?
 }
 
-/**
- * Redirect to a URL with an optional query parameter message.
- */
+// send an HTTP header telling it: go to a different URL
+// this is just a convenience wrapper
 function redirect(string $url): void {
     header("Location: $url");
     exit;
 }
-
-/**
- * Return the home dashboard URL for the currently logged-in user's role.
- * Falls back to index.php if no session exists.
- */
-if (!function_exists('dashboard_url')) {
+// we do this so the same codebase works on localhost and on the live server without editing any paths.
+// this is to figure out the dashboard link for who is logged in
+if (!function_exists('dashboard_url')) { // to prevent function already declared crash
     function dashboard_url(): string {
-        $base = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
-        // Walk up until we reach the project root (the folder containing index.php)
-        // We detect root as the folder that does NOT end in a role subfolder
-        $parts = explode('/', trim($base, '/'));
-        // Find the project root by stripping the last segment if it's a role folder
+        $base = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/'); // remove any slashes from the path of the currently running PHP file dirname to get only the folder part
+        $parts = explode('/', trim($base, '/')); // split the path into an array
         $role_folders = ['admin', 'club', 'organizer', 'student', 'shared', 'core'];
+
+        // this is to check if it's a known role
+        // end($parts) looks at the last element of the array
         if (in_array(end($parts), $role_folders)) {
-            array_pop($parts);
+            array_pop($parts); // remove the last element 
         }
-        $root = '/' . implode('/', $parts);
-        $root = rtrim($root, '/');
+
+        $root = '/' . implode('/', $parts); // join back the '/' and add the leading '/'
+        $root = rtrim($root, '/'); // this is for the double '//'
+
+        // this is like a switch but matches what we have with the role dashboard of the user
         return match ($_SESSION['user_role'] ?? '') {
             'system_admin'    => $root . '/admin/dashboard.php',
             'club_admin'      => $root . '/club/dashboard.php',
@@ -69,9 +71,7 @@ if (!function_exists('dashboard_url')) {
     }
 }
 
-/**
- * Sanitize a string — trim and strip tags.
- */
+// basc input sanitization for user inputs
 function clean(string $value): string {
     return trim(strip_tags($value));
 }
