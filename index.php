@@ -1,6 +1,6 @@
 <?php
 session_start();
-// If already logged in, redirect to their dashboard
+// if they have already logged in then go to their dashboard
 if (!empty($_SESSION['user_id'])) {
     $url = match ($_SESSION['user_role'] ?? '') {
         'system_admin'    => 'admin/dashboard.php',
