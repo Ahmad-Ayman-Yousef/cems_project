@@ -1,6 +1,6 @@
 <?php
 session_start();
-// If already logged in, redirect to their dashboard
+// if already logged in redirect to their dashboard skipping the login
 if (!empty($_SESSION['user_id'])) {
     $url = match ($_SESSION['user_role'] ?? '') {
         'system_admin'    => 'admin/dashboard.php',
@@ -11,6 +11,7 @@ if (!empty($_SESSION['user_id'])) {
     header("Location: $url");
     exit;
 }
+// stops injection of HTML charecters through the URL
 $error = htmlspecialchars($_GET['error'] ?? '');
 ?>
 <!DOCTYPE html>
@@ -23,13 +24,13 @@ $error = htmlspecialchars($_GET['error'] ?? '');
 </head>
 <body class="login-body login-centered">
 
-  <!-- Full-page background -->
+  <!--background behind the form-->
   <div class="login-bg-overlay"></div>
 
-  <!-- Centered login card -->
+  <!--login form-->
   <div class="login-card-wrap">
 
-      <!-- Logo above the card -->
+      <!--logo-->
       <div class="login-card-logo">
         <img src="assets/images/cems-logo.png" alt="CEMS" class="login-logo-img">
       </div>
@@ -41,7 +42,7 @@ $error = htmlspecialchars($_GET['error'] ?? '');
 
       <?php if ($error): ?>
         <div class="login-alert" role="alert">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg>
           <?= $error ?>
         </div>
       <?php endif; ?>

@@ -95,7 +95,7 @@ $total_guests     = array_sum(array_column($my_events, 'guest_count'));
     <!-- Toolbar: search + count -->
     <div class="toolbar-row">
       <div class="search-bar-wrap">
-        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
           <circle cx="8.5" cy="8.5" r="5.5"/><line x1="13.5" y1="13.5" x2="18" y2="18"/>
         </svg>
         <input type="text" id="event-search" placeholder="Search events by title or location..." oninput="filterEvents(this.value)">
