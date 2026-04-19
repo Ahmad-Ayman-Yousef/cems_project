@@ -14,7 +14,7 @@ $event_id     = (int)$_GET['id'];
 $organizer_id = (int)$_SESSION['user_id'];
 $back_link    = ($_SESSION['user_role'] === 'club_admin') ? '../club/manage_events.php' : '../organizer/dashboard.php';
 
-// Fetch event — enforce ownership
+// get event and check owner 
 $stmt = $pdo->prepare("SELECT * FROM events WHERE id = ? AND organizer_id = ?");
 $stmt->execute([$event_id, $organizer_id]);
 $event = $stmt->fetch();
@@ -24,7 +24,7 @@ if (!$event) {
     die("Error: Event not found or access denied.");
 }
 
-// Ensure uploads directory exists
+// create uploads folder if needed 
 $upload_dir = dirname(__DIR__) . '/uploads/events/';
 if (!is_dir($upload_dir)) {
     mkdir($upload_dir, 0755, true);
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $capacity    = max(1, (int)($_POST['capacity'] ?? 50));
     $remove_media = !empty($_POST['remove_media']);
 
-    // Visibility: club_admin can choose; event_organizer is always public
+    // set visibility by role 
     if ($_SESSION['user_role'] === 'club_admin') {
         $visibility = in_array($_POST['visibility'] ?? '', ['public', 'members_only'])
             ? $_POST['visibility']
@@ -56,10 +56,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (strtotime($date) < time()) {
         $msg = "<div class='alert alert-warning'>Event date must be in the future.</div>";
     } else {
-        // Resolve media_path
-        $media_path = $event['media_path']; // keep existing by default
+        // path for the media 
+        $media_path = $event['media_path']; // keep current file
 
-        // Handle removal first
+        // remove the current file first 
         if ($remove_media && !empty($event['media_path'])) {
             $old_file = dirname(__DIR__) . '/' . $event['media_path'];
             if (is_file($old_file)) {
@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $media_path = null;
         }
 
-        // Handle new upload (overrides removal result if a new file is provided)
+        // upload new file if selected 
         $upload_error = '';
         if (!empty($_FILES['event_media']['name']) && $_FILES['event_media']['error'] === UPLOAD_ERR_OK) {
             $allowed_mime = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
@@ -86,14 +86,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!move_uploaded_file($_FILES['event_media']['tmp_name'], $dest)) {
                     $upload_error = "<div class='alert alert-warning'>File upload failed. Please try again.</div>";
                 } else {
-                    // Delete old file if it exists and wasn't already removed
+                    // Delete old file 
                     if (!$remove_media && !empty($event['media_path'])) {
                         $old_file = dirname(__DIR__) . '/' . $event['media_path'];
                         if (is_file($old_file)) {
                             @unlink($old_file);
                         }
                     }
-                    $media_path = 'uploads/events/' . $filename; // stored relative to project root
+                    $media_path = 'uploads/events/' . $filename; // save path
                 }
             }
         }
@@ -102,13 +102,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $msg = $upload_error;
         } else {
             try {
-                // Reset to 'pending' so admin must re-approve after edits
+                // make the status back to pending 
                 $pdo->prepare("UPDATE events SET title=?, description=?, location=?, event_date=?, capacity=?, visibility=?, media_path=?, status='pending' WHERE id=?")
                     ->execute([$title, $description, $location, $date, $capacity, $visibility, $media_path, $event_id]);
 
                 log_action($pdo, 'edit_event', "Edited event ID $event_id: $title", $organizer_id);
 
-                // Refresh event data for display
+                // update shown data 
                 $event = array_merge($event, [
                     'title'       => $title,
                     'description' => $description,
