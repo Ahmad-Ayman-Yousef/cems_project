@@ -9,11 +9,11 @@ require_role(['event_organizer', 'club_admin']);
 $user_id   = (int)$_SESSION['user_id'];
 $user_role = $_SESSION['user_role'];
 
-// Determine back link based on role
+// set back link by role 
 $back_link  = ($user_role === 'club_admin') ? '../club/dashboard.php' : '../organizer/dashboard.php';
 $back_label = ($user_role === 'club_admin') ? 'Club Dashboard' : 'My Events';
 
-// Fetch public published upcoming events not created by current user
+// get upcoming public events from otheer users 
 $events_stmt = $pdo->prepare("
     SELECT events.*,
            IFNULL(users.club_name, users.full_name) AS organizer_name,
@@ -29,7 +29,7 @@ $events_stmt = $pdo->prepare("
 $events_stmt->execute([$user_id]);
 $events = $events_stmt->fetchAll();
 
-// Fetch current user's existing registrations
+// get current users registrations
 $reg_stmt = $pdo->prepare("SELECT event_id FROM registrations WHERE user_id = ?");
 $reg_stmt->execute([$user_id]);
 $my_registrations = $reg_stmt->fetchAll(PDO::FETCH_COLUMN);
