@@ -1,160 +1,170 @@
 <?php
+// Start the session so the page can identify the logged-in admin
 session_start();
+
+// Intialize the database connection 
+// Load shared helper functions
 require_once '../core/db.php';
 require_once '../core/auth_check.php';
 require_once '../core/helpers.php';
 
+// To make sure only the system admin is allowed to create new accounts.
 require_role('system_admin');
 
-$msg = '';
+// Feedback messages for the page
+$error = '';
+$success = '';
 
+// Handle account creation 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    // Validate the CSRF token 
     csrf_verify();
-    $name     = clean($_POST['full_name']  ?? '');
-    $email    = clean($_POST['email']      ?? '');
-    $password = $_POST['password']         ?? '';
-    $role     = $_POST['role']             ?? 'student';
 
-    $allowed_roles = ['student','event_organizer','club_admin','system_admin'];
-    if (!in_array($role, $allowed_roles)) $role = 'student';
+    // Read submitted form values
+    $full_name = trim($_POST['full_name'] ?? '');
+    $email     = trim($_POST['email'] ?? '');
+    $password  = $_POST['password'] ?? '';
+    $role      = $_POST['role'] ?? '';
+    $club_code = trim($_POST['club_code'] ?? '');
 
-    // Club code — required for club_admin
-    $club_code = null;
-    if ($role === 'club_admin') {
-        $raw_code  = strtoupper(trim($_POST['club_code'] ?? ''));
-        $club_code = preg_replace('/[^A-Z0-9]/', '', $raw_code);
-    }
-
-    if (empty($name) || empty($email) || empty($password)) {
-        $msg = "<div class='alert'>All fields are required.</div>";
-    } elseif ($role === 'club_admin' && empty($club_code)) {
-        $msg = "<div class='alert'>A Club Code is required for Club Manager accounts (e.g. AIC, GDC).</div>";
-    } elseif ($role === 'club_admin' && strlen($club_code) > 10) {
-        $msg = "<div class='alert'>Club Code must be 10 characters or fewer.</div>";
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $msg = "<div class='alert'>Please enter a valid email address.</div>";
-    } elseif (strlen($password) < 8) {
-        $msg = "<div class='alert'>Password must be at least 8 characters.</div>";
+    // To make sure no null values in the form 
+    if (!$full_name || !$email || !$password || !$role) {
+        $error = 'Please fill in all required fields.';
     } else {
-        $check = $pdo->prepare("SELECT id FROM users WHERE email = ?");
-        $check->execute([$email]);
-        if ($check->rowCount() > 0) {
-            $msg = "<div class='alert'>This email is already registered.</div>";
+
+        // Choice of allowed roles for the new account 
+        $allowed_roles = ['student', 'event_organizer', 'club_admin', 'system_admin'];
+        // To check if the selected role is valid in the system
+        if (!in_array($role, $allowed_roles, true)) {
+            $error = 'Invalid role selected.';
         } else {
-            $hash = password_hash($password, PASSWORD_DEFAULT);
 
-            // Club admins start as 'pending' until approved
-            $club_status = ($role === 'club_admin') ? 'pending' : null;
+            // Hash the password 
+            
+            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
 
-            $pdo->prepare("INSERT INTO users (full_name, email, password, role, club_status, club_code) VALUES (?, ?, ?, ?, ?, ?)")
-                ->execute([$name, $email, $hash, $role, $club_status, $club_code]);
-            log_action($pdo, 'create_user', "Admin created user: $email ($role)", (int)$_SESSION['user_id']);
+            try {
+                // Insert the new user into the users table
+                // If the club code values are missing we insert null values
+                $stmt = $pdo->prepare("
+                    INSERT INTO users (full_name, email, password, role, club_code)
+                    VALUES (?, ?, ?, ?, ?)
+                ");
+                // execute to create the account in the database
+                $stmt->execute([
+                    $full_name,
+                    $email,
+                    $hashed_password,
+                    $role,
+                    $club_code ?: null
+                ]);
 
-            $status_note = ($role === 'club_admin') ? ' The club is pending approval.' : '';
-            $msg = "<div class='alert alert-success'>User created successfully!$status_note</div>";
+                // Log the account creation in the system logs 
+                log_action(
+                    $pdo,
+                    'create_user',
+                    "Admin created user: $email ($role)",
+                    (int)$_SESSION['user_id']
+                );
+                // Success feedback message
+                $success = 'User account created successfully.';
+
+            } catch (PDOException $e) {
+                $error = 'Unable to create account. Email may already exist.';
+            }
         }
     }
 }
-$csrf = csrf_token();
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Basic page metadata and stylesheet -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Add User | CEMS</title>
   <link rel="stylesheet" href="../assets/css/style.css?v=6">
 </head>
 <body>
+
+  <!-- Top navigation bar -->
   <nav class="dash-nav admin-nav">
     <div class="nav-left">
-      <a href="manage_users.php" class="btn-back">&larr; Back to Users</a>
+      <a href="manage_users.php" class="btn-back">&larr; Users</a>
     </div>
+
+    <!-- Center CEMS logo -->
     <div class="nav-center">
       <a href="<?= dashboard_url() ?>" class="nav-logo-link">
-  <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="32" height="32" rx="8" fill="#6366f1"/>
-    <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-    <circle cx="22" cy="14" r="2.5" fill="white"/>
-    <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
-    <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
-  </svg>
-  <span class="nav-logo-text">CEMS</span>
-</a>
+        <span class="nav-logo-text">CEMS</span>
+      </a>
     </div>
+
+    <!-- Right navigation bar area -->
     <div class="nav-right">
       <span><strong><?= htmlspecialchars($_SESSION['user_name']) ?></strong></span>
       <a href="../logout.php" class="btn-logout">Logout</a>
     </div>
   </nav>
 
-  <main class="container centered-container">
+  <!-- Main page content -->
+  <main class="container">
+
+    <!-- Page title -->
+    <h1 class="dash-title page-title">Create New User</h1>
+    <p class="dash-subtitle">Add a new account to the platform.</p>
+
+    <!-- Error message shown when validation or insertion fails -->
+    <?php if ($error): ?>
+      <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
+    <?php endif; ?>
+
+    <!-- Feedback message for successful account creation -->
+    <?php if ($success): ?>
+      <div class="alert alert-success"><?= htmlspecialchars($success) ?></div>
+    <?php endif; ?>
+
+    <!-- Form to create a new user -->
     <div class="form-card">
-      <div class="form-header">
-        <h1 class="form-title">Create New User</h1>
-        <p class="form-subtitle">Add a new member to the system. Club managers require separate approval.</p>
-      </div>
-      <?= $msg ?>
-      <form class="form" method="POST" id="add-user-form">
-        <?= csrf_field() ?>
-        <div class="field">
-          <label>Full Name</label>
-          <input type="text" name="full_name" placeholder="e.g. Sara Al-Rashid" required>
-        </div>
-        <div class="field">
-          <label>Email Address</label>
-          <input type="email" name="email" placeholder="user@alfaisal.edu" required>
-        </div>
-        <div class="field">
-          <label>Password <span class="label-hint">(min. 8 characters)</span></label>
-          <input type="password" name="password" placeholder="Temporary password" required>
-        </div>
-        <div class="field">
-          <label>Role</label>
-          <div class="select-wrapper">
-            <select name="role" id="role-select">
-              <option value="student">Student</option>
-              <option value="event_organizer">Event Organizer</option>
-              <option value="club_admin">Club Manager (requires approval)</option>
-              <option value="system_admin">System Admin</option>
-            </select>
-          </div>
-        </div>
+      <form method="POST">
 
-        <div class="field" id="club-code-field" class="club-code-field">
-          <label>Club Code <span class="label-hint">(max 10 characters, uppercase alphanumeric)</span></label>
-          <input type="text" name="club_code" id="club-code-input"
-                 placeholder="e.g. AIC, GDC, ROBO"
-                 maxlength="10"
-                 class="input-uppercase"
-                 oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">
-          <p class="field-hint">
-            Short identifier for the club, shown to students when browsing.
-          </p>
-        </div>
+        <!-- Hidden CSRF protection field -->
+        <?= csrf_field(); ?>
 
-        <button type="submit" class="btn-primary btn-submit">Create User</button>
+        <!-- Full name input -->
+        <label>Full Name</label>
+        <input type="text" name="full_name" required>
+
+        <!-- Email input -->
+        <label>Email</label>
+        <input type="email" name="email" required>
+
+        <!-- Password input -->
+        <label>Password</label>
+        <input type="password" name="password" required>
+
+        <!-- Role selection dropdown -->
+        <label>Role</label>
+        <select name="role" required>
+          <option value="">Select Role</option>
+          <option value="student">Student</option>
+          <option value="event_organizer">Event Organizer</option>
+          <option value="club_admin">Club Admin</option>
+          <option value="system_admin">System Admin</option>
+        </select>
+
+        <!-- Optional club code for club-related accounts -->
+        <label>Club Code (Optional)</label>
+        <input type="text" name="club_code">
+
+        <!-- Submit button -->
+        <button type="submit" class="btn-primary">Create Account</button>
       </form>
     </div>
   </main>
 
+  <!-- Footer -->
   <footer class="footer">&copy; 2026 CEMS &mdash; Alfaisal University</footer>
-
-  <script>
-    (function () {
-      var roleSelect   = document.getElementById('role-select');
-      var codeField    = document.getElementById('club-code-field');
-      var codeInput    = document.getElementById('club-code-input');
-
-      function toggleCode() {
-        var isClubAdmin = roleSelect.value === 'club_admin';
-        codeField.style.display = isClubAdmin ? '' : 'none';
-        codeInput.required      = isClubAdmin;
-      }
-
-      roleSelect.addEventListener('change', toggleCode);
-      toggleCode(); // run on page load in case of browser-cached selection
-    })();
-  </script>
 </body>
 </html>
