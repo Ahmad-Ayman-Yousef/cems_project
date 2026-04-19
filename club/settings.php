@@ -1,5 +1,5 @@
 <?php
-// Start the session for logged-in user data
+// Start the session
 session_start();
 
 // Include the database connection
@@ -8,7 +8,7 @@ require_once '../core/db.php';
 // Include auth helper functions
 require_once '../core/auth_check.php';
 
-// Include helper functions like clean(), csrf_verify(), csrf_token(), and log_action()
+// Include helper functions 
 require_once '../core/helpers.php';
 
 // Only club managers can access this page
@@ -28,27 +28,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Clean the club name input
     $new_name = clean($_POST['club_name'] ?? '');
     
-    // Club code: uppercase alphanumeric, max 10 chars
+    // Club code uppercase alphanumeric, max 10 chars
     $raw_code  = strtoupper(trim($_POST['club_code'] ?? ''));
 
-    // Remove any character that is not A-Z or 0-9
+    // Remove any character that is not Alphanumeric
     $new_code  = preg_replace('/[^A-Z0-9]/', '', $raw_code);
 
-    // Limit the code length to 10 characters
+    // Limit the code length to 10 characters max
     if (strlen($new_code) > 10) {
         $new_code = substr($new_code, 0, 10);
     }
 
-    // Club name cannot be empty
+    // Club name cannot be null
     if (empty($new_name)) {
         $msg = 'empty_name';
     } else {
-        // Check club_code uniqueness (excluding current club)
+        // Check club_code uniquenes
         if (!empty($new_code)) {
             $code_check = $pdo->prepare("SELECT id FROM users WHERE club_code = ? AND id != ?");
             $code_check->execute([$new_code, $user_id]);
 
-            // If another club already uses this code, show error
+            // If another club already uses this code then show an error
             if ($code_check->fetch()) {
                 $msg = 'code_taken';
             }
@@ -72,11 +72,11 @@ $row = $pdo->prepare("SELECT club_name, club_code FROM users WHERE id = ?");
 $row->execute([$user_id]);
 $club_row  = $row->fetch();
 
-// Store values to show inside the form
+// Store the values to show inside the form
 $club_name = $club_row['club_name'] ?? '';
 $club_code = $club_row['club_code'] ?? '';
 
-// Generate a CSRF token for this page
+// Create a CSRF token for this page
 $csrf = csrf_token();
 ?>
 <!DOCTYPE html>
@@ -87,7 +87,7 @@ $csrf = csrf_token();
   <!-- Responsive viewport -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- Browser tab title -->
+  <!-- tab title -->
   <title>Club Settings | CEMS</title>
 
   <!-- Main CSS -->
@@ -112,7 +112,7 @@ $csrf = csrf_token();
     </div>
   </nav>
 
-  <!-- Main form area -->
+  <!-- Main form -->
   <main class="container centered-container">
     <div class="form-card">
       <div class="form-header">

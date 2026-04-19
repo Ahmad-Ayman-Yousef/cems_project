@@ -1,38 +1,38 @@
 <?php
-// Start the session to access logged-in user data
+// Start the session
 session_start();
 
 // Include database connection
 require_once '../core/db.php';
 
-// Include role/auth checking
+// Include role and auth checking
 require_once '../core/auth_check.php';
 
-// Include helper functions like csrf_verify(), redirect(), and log_action()
+// Include helper functions
 require_once '../core/helpers.php';
 
-// Only club managers can access this page
+// Only club managers can access
 require_role('club_admin');
 
-// Get the logged-in club manager ID
+// Get the club manager ID
 $club_admin_id = (int)$_SESSION['user_id'];
 
-// Handle approve/reject/remove via POST
+// Handle approve or reject or remove with POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Verify CSRF token before allowing any database change
+    // Verify CSRF token before allowing database changes
     csrf_verify();
     
-    // If the form sent approve_id, approve that student's membership request
+    // If the form sent approve_id then approve that student's membership request
     if (isset($_POST['approve_id'])) {
         $sid = (int)$_POST['approve_id'];
 
         $pdo->prepare("UPDATE club_memberships SET status = 'approved', approved_at = NOW() WHERE student_id = ? AND club_admin_id = ?")
             ->execute([$sid, $club_admin_id]);
 
-        // Log the action in system logs
+        // Log the action in the logs
         log_action($pdo, 'approve_member', "Club admin $club_admin_id approved student $sid", $club_admin_id);
 
-        // Redirect to prevent form resubmission and show success message
+        // Redirect to prevent form resubmission
         redirect('members.php?msg=approved');
     }
     
@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('members.php?msg=rejected');
     }
     
-    // If the form sent remove_id, remove that student from the club completely
+    // If the form sent remove_id, remove that student from club
     if (isset($_POST['remove_id'])) {
         $sid = (int)$_POST['remove_id'];
 
@@ -84,7 +84,7 @@ $members = $members_stmt->fetchAll();
 // Generate CSRF token for the forms on this page
 $csrf = csrf_token();
 
-// Read any success message passed in the URL
+// Read any success message from the URL
 $msg = $_GET['msg'] ?? '';
 ?>
 <!DOCTYPE html>
@@ -92,7 +92,7 @@ $msg = $_GET['msg'] ?? '';
 <head>
   <meta charset="UTF-8">
 
-  <!-- Browser tab title -->
+  <!-- tab title -->
   <title>Club Roster | CEMS</title>
 
   <!-- Main stylesheet -->
@@ -117,7 +117,7 @@ $msg = $_GET['msg'] ?? '';
     </div>
   </nav>
 
-  <!-- Main page area -->
+  <!-- Main page  -->
   <main class="container">
     <div class="page-header-row">
       <div>
@@ -163,7 +163,7 @@ $msg = $_GET['msg'] ?? '';
         <tbody>
           <?php foreach ($pending_requests as $req): ?>
           <tr>
-            <!-- Safe output of student name -->
+            <!-- output of student name -->
             <td><strong><?= htmlspecialchars($req['full_name']) ?></strong></td>
 
             <!-- Clickable email -->

@@ -2,52 +2,52 @@
 // Start the session so we can access the logged-in user's data
 session_start();
 
-// Include the database connection
+// database connection
 require_once '../core/db.php';
 
-// Include authentication / role-check helpers
+// authentication + role-check helpers
 require_once '../core/auth_check.php';
 
-// Allow access only to club managers
+// access only to club managers
 require_role('club_admin');
 
-// Get the logged-in club manager's ID from the session
+// Get the logged-in club manager's ID
 $admin_id = (int)$_SESSION['user_id'];
 
-// Get the club display name and current approval status from the users table
+// Getting club display name and current approval status
 $club_row = $pdo->prepare("SELECT IFNULL(club_name, full_name) AS display_name, club_status FROM users WHERE id = ?");
 $club_row->execute([$admin_id]);
 $club_data    = $club_row->fetch();
 
-// If club_name is null, fall back to full_name; if nothing exists, use a default label
+// If club_name is nullthen go back to the name and if nothing is there then use a default label
 $display_name = $club_data['display_name'] ?? 'Club Manager';
 
-// Store the club's approval status; default is pending if missing
+// Store the club's approval status and default is pending 
 $club_status  = $club_data['club_status']  ?? 'pending';
 
 // Quick stats
 
-// Count how many events this club manager has created
+// Counts the number of events this club manager created
 $total_events  = $pdo->prepare("SELECT COUNT(*) FROM events WHERE organizer_id = ?");
 $total_events->execute([$admin_id]);
 $total_events = $total_events->fetchColumn();
 
-// Count how many approved members belong to this club
+// Count the number of approved members that belong to this club
 $total_members = $pdo->prepare("SELECT COUNT(*) FROM club_memberships WHERE club_admin_id = ? AND status = 'approved'");
 $total_members->execute([$admin_id]);
 $total_members = $total_members->fetchColumn();
 
-// Count pending join requests for this club
+// Count pending join requests 
 $pending_members = $pdo->prepare("SELECT COUNT(*) FROM club_memberships WHERE club_admin_id = ? AND status = 'pending'");
 $pending_members->execute([$admin_id]);
 $pending_members = $pending_members->fetchColumn();
 
-// Count pending events created by this club that are waiting for approval
+// Count pending events that the club created that are waiting for approval
 $pending_events = $pdo->prepare("SELECT COUNT(*) FROM events WHERE organizer_id = ? AND status = 'pending'");
 $pending_events->execute([$admin_id]);
 $pending_events = $pending_events->fetchColumn();
 
-// Convert the status into a simple true/false variable used in the page
+// Convert the status into a simple true or false 
 $is_approved = ($club_status === 'approved');
 ?>
 <!DOCTYPE html>
@@ -58,28 +58,28 @@ $is_approved = ($club_status === 'approved');
   <!-- Makes the page responsive on mobile screens -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- Browser tab title -->
+  <!-- Browser title -->
   <title>Club Dashboard | CEMS</title>
 
-  <!-- Main CSS file -->
+  <!--CSS file -->
   <link rel="stylesheet" href="../assets/css/style.css?v=6">
 </head>
 <body>
   <!-- Top navigation bar -->
   <nav class="dash-nav club-nav">
     <div class="nav-left nav-left-club">
-      <!-- Small label showing this is a club account -->
+      <!--icon showing this is a club account -->
       <span class="admin-badge badge-club-nav">Club</span>
 
-      <!-- Show the club name safely -->
+      <!-- Shows the club name -->
       <span class="nav-club-name"><?= htmlspecialchars($display_name) ?></span>
 
-      <!-- Show status badge: Active if approved, otherwise show the real status -->
+      <!-- Show status badge Active if approved otherwise show the real status -->
       <span class="badge <?= $is_approved ? 'badge-published' : 'badge-pending' ?>"><?= $is_approved ? 'Active' : ucfirst($club_status) ?></span>
     </div>
 
     <div class="nav-center">
-      <!-- Clickable logo that returns to the correct dashboard -->
+      <!-- logo that returns to the correct dashboard -->
       <a href="<?= dashboard_url() ?>" class="nav-logo-link">
         <img src="../assets/images/cems-logo.png" alt="CEMS" class="nav-logo" style="height:32px;width:auto;">
       </a>
@@ -87,19 +87,19 @@ $is_approved = ($club_status === 'approved');
 
     <div class="nav-right">
       <span class="nav-welcome">
-        <!-- Welcome message with the club display name -->
+        <!-- Welcome message with the clubname -->
         Welcome, <strong><?= htmlspecialchars($display_name) ?></strong>
 
-        <!-- Profile page link -->
+        <!-- Profile page -->
         <a href="../profile.php" class="btn-profile">Profile</a>
       </span>
 
-      <!-- Logout button -->
+      <!-- Logout-->
       <a href="../logout.php" class="btn-logout">Logout</a>
     </div>
   </nav>
 
-  <!-- Main dashboard content -->
+  <!-- Mn dashboard content -->
   <main class="container">
     <div class="club-header-block">
       <h1 class="dash-title">Club Dashboard</h1>
@@ -107,14 +107,14 @@ $is_approved = ($club_status === 'approved');
     </div>
 
     <?php if (!$is_approved): ?>
-      <!-- Warning shown only when the club is not approved yet -->
+      <!-- Warning when the club is not yet approved -->
       <div class="alert alert-warning alert-mt">
         Your club is <strong><?= htmlspecialchars($club_status) ?></strong>. A system administrator must approve your club before it becomes visible to students and you can create events.
       </div>
     <?php endif; ?>
 
     <?php if (!empty($_GET['error'])): ?>
-      <!-- Show an error message if one was passed through the URL -->
+      <!-- Show an error message if someone passes through the URL -->
       <div class="alert alert-warning"><?= htmlspecialchars(urldecode($_GET['error'])) ?></div>
     <?php endif; ?>
 
@@ -131,7 +131,7 @@ $is_approved = ($club_status === 'approved');
       </div>
 
       <?php if ($pending_members > 0): ?>
-      <!-- Show pending member requests only if there are any -->
+      <!-- Show pending requests if there are any -->
       <div class="stat-badge stat-badge-v border-warning">
         <span class="stat-num stat-num-warning"><?= $pending_members ?></span>
         <span class="stat-label">Pending Requests</span>
@@ -139,7 +139,7 @@ $is_approved = ($club_status === 'approved');
       <?php endif; ?>
 
       <?php if ($pending_events > 0): ?>
-      <!-- Show pending events only if there are any -->
+      <!-- Show pending events -->
       <div class="stat-badge stat-badge-v border-warning">
         <span class="stat-num stat-num-warning"><?= $pending_events ?></span>
         <span class="stat-label">Pending Events</span>
@@ -176,7 +176,7 @@ $is_approved = ($club_status === 'approved');
     <div class="dash-cards-grid">
 
       <?php if ($is_approved): ?>
-      <!-- Card for managing events -->
+      <!-- managing events card -->
       <a href="manage_events.php" class="admin-card admin-card-link">
         <h3>Manage Events</h3>
         <p>Create, edit, and track your club's events and workshops.</p>
@@ -186,7 +186,7 @@ $is_approved = ($club_status === 'approved');
       </a>
       <?php endif; ?>
 
-      <!-- Card for members management -->
+      <!-- members management card -->
       <a href="members.php" class="admin-card admin-card-link">
         <h3>Manage Members</h3>
         <p>Approve join requests and view your full member roster.</p>
@@ -197,14 +197,14 @@ $is_approved = ($club_status === 'approved');
         </span>
       </a>
 
-      <!-- Card for announcements -->
+      <!-- announcements card -->
       <a href="announcements.php" class="admin-card admin-card-link">
         <h3>Announcements</h3>
         <p>Post updates and news to your club members.</p>
         <span class="card-action-link-success">Post an update &rarr;</span>
       </a>
 
-      <!-- Card for club settings -->
+      <!--club settings card -->
       <a href="settings.php" class="admin-card admin-card-link">
         <h3>Club Identity</h3>
         <p>Update your club's public name, code, and details.</p>
