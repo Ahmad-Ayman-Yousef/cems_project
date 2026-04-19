@@ -31,7 +31,7 @@ $error = htmlspecialchars($_GET['error'] ?? '');
 
       <!-- Logo above the card -->
       <div class="login-card-logo">
-        <span class="login-logo-text">CEMS</span>
+        <img src="assets/images/cems-logo.png" alt="CEMS" class="login-logo-img">
       </div>
 
     <div class="login-card">
