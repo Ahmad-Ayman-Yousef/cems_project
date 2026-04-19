@@ -6,7 +6,7 @@ require_once '../core/helpers.php';
 
 require_role(['event_organizer', 'club_admin']);
 
-// If club_admin, verify their club is approved before allowing event creation
+// approval of club for club admin
 if ($_SESSION['user_role'] === 'club_admin') {
     $cs = $pdo->prepare("SELECT club_status FROM users WHERE id = ?");
     $cs->execute([$_SESSION['user_id']]);
@@ -19,7 +19,7 @@ if ($_SESSION['user_role'] === 'club_admin') {
 $back_link = ($_SESSION['user_role'] === 'club_admin') ? '../club/manage_events.php' : '../organizer/dashboard.php';
 $msg = '';
 
-// Ensure uploads directory exists
+// create uploads folder if its not there 
 $upload_dir = dirname(__DIR__) . '/uploads/events/';
 if (!is_dir($upload_dir)) {
     mkdir($upload_dir, 0755, true);
@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $capacity     = max(1, (int)($_POST['capacity'] ?? 50));
     $organizer_id = (int)$_SESSION['user_id'];
 
-    // Visibility: club_admin can choose; event_organizer is always public
+    // set visibility by role 
     if ($_SESSION['user_role'] === 'club_admin') {
         $visibility = in_array($_POST['visibility'] ?? '', ['public', 'members_only'])
             ? $_POST['visibility']
@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $visibility = 'public';
     }
 
-    // Media upload handling
+    // handle image upload 
     $media_path = null;
     if (!empty($_FILES['event_media']['name']) && $_FILES['event_media']['error'] === UPLOAD_ERR_OK) {
         $allowed_mime = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!move_uploaded_file($_FILES['event_media']['tmp_name'], $dest)) {
                 $msg = "<div class='alert alert-warning'>File upload failed. Please try again.</div>";
             } else {
-                $media_path = 'uploads/events/' . $filename; // stored relative to project root
+                $media_path = 'uploads/events/' . $filename; // save the path 
             }
         }
     }
