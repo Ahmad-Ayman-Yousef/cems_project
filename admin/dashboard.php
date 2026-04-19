@@ -3,31 +3,31 @@
 session_start();
 
 // initialize the database connection and role-based access control functions
-// required for this admin dashboard page
+// required for this admini dashboard page.
 require_once '../core/db.php';
 require_once '../core/auth_check.php';
 
-
-// Other user roles must not have access to this page
+// Restrict this page to the system admin only by checking the user's role with the require_role function.
+// Other user roles must not have access to this page.
 require_role('system_admin');
 
-// Prepare a empty array to help in soring resluts of quires 
-
+// Prepare a empty summary statistics array that will be used to display
+// high-level platform information on the admin dashboard cards like user counts, event counts, etc.
 $stats = [];
 
-// Query to display the total number of users 
+// Count the total number of accounts currently in the system.
 $stats['users'] = $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
 
-// Query to display the total number of events 
+// Count the total number of events stored in the system.
 $stats['events'] = $pdo->query("SELECT COUNT(*) FROM events")->fetchColumn();
 
-// Query to count how many pending events 
+// Count how many submitted events are still pending for a review.
 $stats['pending_events'] = $pdo->query("SELECT COUNT(*) FROM events WHERE status = 'pending'")->fetchColumn();
 
-// Query to count how many club manager accounts are still awaiting approval
+// Count how many club manager accounts are still awaiting approval.
 $stats['pending_clubs'] = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'club_admin' AND club_status = 'pending'")->fetchColumn();
 
-// Query to count the total number of club manager accounts 
+// Count the total number of club manager accounts in the system.
 $stats['clubs'] = $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'club_admin'")->fetchColumn();
 ?>
 <!DOCTYPE html>
