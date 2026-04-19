@@ -92,14 +92,7 @@ $growth_data = $growth->fetchAll();
     <div class="nav-center">
       <!-- Logo linked to the correct dashboard for the current role -->
       <a href="<?= dashboard_url() ?>" class="nav-logo-link">
-  <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="32" height="32" rx="8" fill="#6366f1"/>
-    <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-    <circle cx="22" cy="14" r="2.5" fill="white"/>
-    <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
-    <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
-  </svg>
-  <span class="nav-logo-text">CEMS</span>
+  <img src="../assets/images/cems-logo.png" alt="CEMS" class="nav-logo" style="height:32px;width:auto;">
 </a>
     </div>
 

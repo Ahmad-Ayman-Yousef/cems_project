@@ -47,9 +47,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 // Insert the new user into the users table
                 // If the club code values are missing we insert null values
+                // Set club_status to 'pending' for club admins so they appear in the approval queue
+                $club_status = ($role === 'club_admin') ? 'pending' : null;
+
                 $stmt = $pdo->prepare("
-                    INSERT INTO users (full_name, email, password, role, club_code)
-                    VALUES (?, ?, ?, ?, ?)
+                    INSERT INTO users (full_name, email, password, role, club_code, club_status)
+                    VALUES (?, ?, ?, ?, ?, ?)
                 ");
                 // execute to create the account in the database
                 $stmt->execute([
@@ -57,7 +60,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $email,
                     $hashed_password,
                     $role,
-                    $club_code ?: null
+                    $club_code ?: null,
+                    $club_status
                 ]);
 
                 // Log the account creation in the system logs 

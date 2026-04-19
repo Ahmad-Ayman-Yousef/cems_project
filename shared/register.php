@@ -13,7 +13,7 @@ function base_redirect(string $role): string {
     $root = project_root_url();
     return match ($role) {
         'event_organizer' => $root . '/organizer/public_events.php',
-        'club_admin'      => $root . '/organizer/public_events.php',
+        'club_admin'      => $root . '/club/dashboard.php',
         default           => $root . '/student/dashboard.php',
     };
 }
@@ -52,7 +52,8 @@ try {
         redirect($base);
     }
 
-    if ((int)$event['capacity'] <= 0) {
+    // Only block if capacity is set (not null) AND has run out
+    if ($event['capacity'] !== null && (int)$event['capacity'] <= 0) {
         $pdo->rollBack();
         redirect($base . '?msg=full');
     }

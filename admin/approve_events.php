@@ -110,47 +110,58 @@ $events = $stmt->fetchAll(); // To display the pending events in a table
 
     <!-- Events table -->
     <div class="table-card">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Title</th>
-            <th>Organizer</th>
-            <th>Date</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
 
-        <!-- Display one row for each pending event -->
-        <?php foreach ($events as $event): ?>
-          <tr>
-            <td><?= htmlspecialchars($event['title']) ?></td>
-            <td><?= htmlspecialchars($event['full_name']) ?></td>
-            <td><?= htmlspecialchars($event['event_date']) ?></td>
-            <td>
+      <?php if (count($events) > 0): ?>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Organizer</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
 
-              <!-- Approval form -->
-              <form method="POST" class="form-inline">
-                <?= csrf_field(); ?>
-                <input type="hidden" name="event_id" value="<?= (int)$event['id'] ?>">
-                <input type="hidden" name="action" value="approve">
-                <button type="submit" class="btn-primary">Approve</button>
-              </form>
+          <!-- Display one row for each pending event -->
+          <?php foreach ($events as $event): ?>
+            <tr>
+              <td><?= htmlspecialchars($event['title']) ?></td>
+              <td><?= htmlspecialchars($event['full_name']) ?></td>
+              <td><?= htmlspecialchars(date('M d, Y', strtotime($event['event_date']))) ?></td>
+              <td>
 
-              <!-- Rejection form -->
-              <form method="POST" class="form-inline">
-                <?= csrf_field(); ?>
-                <input type="hidden" name="event_id" value="<?= (int)$event['id'] ?>">
-                <input type="hidden" name="action" value="reject">
-                <button type="submit" class="btn-delete">Reject</button>
-              </form>
+                <!-- Approval form -->
+                <form method="POST" class="form-inline">
+                  <?= csrf_field(); ?>
+                  <input type="hidden" name="event_id" value="<?= (int)$event['id'] ?>">
+                  <input type="hidden" name="action" value="approve">
+                  <button type="submit" class="btn-primary">Approve</button>
+                </form>
 
-            </td>
-          </tr>
-        <?php endforeach; ?>
+                <!-- Rejection form -->
+                <form method="POST" class="form-inline">
+                  <?= csrf_field(); ?>
+                  <input type="hidden" name="event_id" value="<?= (int)$event['id'] ?>">
+                  <input type="hidden" name="action" value="reject">
+                  <button type="submit" class="btn-delete">Reject</button>
+                </form>
 
-        </tbody>
-      </table>
+              </td>
+            </tr>
+          <?php endforeach; ?>
+
+          </tbody>
+        </table>
+
+      <?php else: ?>
+        <!-- Empty state shown when there are no pending events -->
+        <div class="empty-state">
+          <h3>No Pending Events</h3>
+          <p>All event submissions have been reviewed.</p>
+        </div>
+      <?php endif; ?>
+
     </div>
   </main>
 

@@ -483,7 +483,6 @@ body.login-centered {
    ============================================================ */
 
 /* ─── Shared nav bar ─────────────────────────────────────── */
-
 .dash-nav,
 .admin-nav,
 .club-nav,
@@ -495,8 +494,6 @@ body.login-centered {
   align-items: center;
   justify-content: space-between;
   height: 64px;
-  min-height: 64px;
-  flex-shrink: 0;
   padding: 0 24px;
   background: #ffffff;
   border-bottom: 1px solid var(--border);

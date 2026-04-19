@@ -102,7 +102,7 @@ $csrf = csrf_token();
 
     <div class="nav-center">
       <a href="<?= dashboard_url() ?>" class="nav-logo-link">
-        <span class="nav-logo-text">CEMS</span>
+        <img src="../assets/images/cems-logo.png" alt="CEMS" class="nav-logo" style="height:32px;width:auto;">
       </a>
     </div>
 

@@ -106,7 +106,7 @@ $clubs = $stmt->fetchAll(); // Display the pending club accounts
     <!-- Center logo -->
     <div class="nav-center">
       <a href="<?= dashboard_url() ?>" class="nav-logo-link">
-      <img src="../assets/images/cems-logo.png" alt="CEMS" class="nav-logo" style="height:32px;width:auto;">
+                <img src="../assets/images/cems-logo.png" alt="CEMS" class="nav-logo" style="height:32px;width:auto;">
       </a>
     </div>
 

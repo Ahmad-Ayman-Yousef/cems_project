@@ -13,7 +13,7 @@ function cancel_base_redirect(string $role): string {
     $root = project_root_url();
     return match ($role) {
         'event_organizer' => $root . '/organizer/public_events.php',
-        'club_admin'      => $root . '/organizer/public_events.php',
+        'club_admin'      => $root . '/club/dashboard.php',
         default           => $root . '/student/my_events.php',
     };
 }
