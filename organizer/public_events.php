@@ -9,11 +9,11 @@ require_role(['event_organizer', 'club_admin']);
 $user_id   = (int)$_SESSION['user_id'];
 $user_role = $_SESSION['user_role'];
 
-// set back link by role 
+// Determine back link based on role
 $back_link  = ($user_role === 'club_admin') ? '../club/dashboard.php' : '../organizer/dashboard.php';
 $back_label = ($user_role === 'club_admin') ? 'Club Dashboard' : 'My Events';
 
-// get upcoming public events from otheer users 
+// Fetch public published upcoming events not created by current user
 $events_stmt = $pdo->prepare("
     SELECT events.*,
            IFNULL(users.club_name, users.full_name) AS organizer_name,
@@ -29,7 +29,7 @@ $events_stmt = $pdo->prepare("
 $events_stmt->execute([$user_id]);
 $events = $events_stmt->fetchAll();
 
-// get current users registrations
+// Fetch current user's existing registrations
 $reg_stmt = $pdo->prepare("SELECT event_id FROM registrations WHERE user_id = ?");
 $reg_stmt->execute([$user_id]);
 $my_registrations = $reg_stmt->fetchAll(PDO::FETCH_COLUMN);
@@ -53,14 +53,7 @@ $csrf = csrf_token();
     </div>
     <div class="nav-center">
       <a href="<?= dashboard_url() ?>" class="nav-logo-link">
-  <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="32" height="32" rx="8" fill="#6366f1"/>
-    <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-    <circle cx="22" cy="14" r="2.5" fill="white"/>
-    <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
-    <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
-  </svg>
-  <span class="nav-logo-text">CEMS</span>
+  <img src="../assets/images/cems-logo.png" alt="CEMS" class="nav-logo" style="height:32px;width:auto;">
 </a>
     </div>
     <div class="nav-right">
@@ -78,14 +71,7 @@ $csrf = csrf_token();
     </div>
     <div class="nav-center">
       <a href="<?= dashboard_url() ?>" class="nav-logo-link">
-  <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="32" height="32" rx="8" fill="#6366f1"/>
-    <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-    <circle cx="22" cy="14" r="2.5" fill="white"/>
-    <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
-    <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
-  </svg>
-  <span class="nav-logo-text">CEMS</span>
+  <img src="../assets/images/cems-logo.png" alt="CEMS" class="nav-logo" style="height:32px;width:auto;">
 </a>
     </div>
     <div class="nav-right">

@@ -7,7 +7,7 @@ require_role('event_organizer');
 
 $organizer_id = (int)$_SESSION['user_id'];
 
-// stats for each event 
+// Per-event stats
 $events = $pdo->prepare("
     SELECT
         events.id,
@@ -16,7 +16,8 @@ $events = $pdo->prepare("
         events.status,
         events.capacity AS spots_left,
         COUNT(registrations.id) AS registered,
-        -- estimate original capacity from current capacity + registrations
+        -- original_capacity: remaining spots + currently registered + any cancellations
+        -- Since capacity is decremented on RSVP and incremented on cancel, current_capacity + registered = original
         (events.capacity + COUNT(registrations.id)) AS original_capacity
     FROM events
     LEFT JOIN registrations ON events.id = registrations.event_id
@@ -47,14 +48,7 @@ $pending_events      = count(array_filter($events, fn($e) => $e['status'] === 'p
     </div>
     <div class="nav-center">
       <a href="<?= dashboard_url() ?>" class="nav-logo-link">
-  <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="32" height="32" rx="8" fill="#6366f1"/>
-    <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-    <circle cx="22" cy="14" r="2.5" fill="white"/>
-    <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
-    <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
-  </svg>
-  <span class="nav-logo-text">CEMS</span>
+  <img src="../assets/images/cems-logo.png" alt="CEMS" class="nav-logo" style="height:32px;width:auto;">
 </a>
     </div>
     <div class="nav-right">
@@ -70,7 +64,7 @@ $pending_events      = count(array_filter($events, fn($e) => $e['status'] === 'p
     <h1 class="dash-title page-title">Event Analytics</h1>
     <p class="dash-subtitle">Performance overview across all your events.</p>
 
-    <!-- Stats summary  -->
+    <!-- Summary Cards -->
     <div class="analytics-stats-grid">
       <div class="analytics-stat-card">
         <div class="analytics-stat-num color-primary"><?= $total_events ?></div>
@@ -90,7 +84,7 @@ $pending_events      = count(array_filter($events, fn($e) => $e['status'] === 'p
       </div>
     </div>
 
-    <!-- All the Event Details  -->
+    <!-- Per-Event Table -->
     <h2 class="section-label section-top">Per-Event Breakdown</h2>
     <div class="table-card table-card-bottom-lg">
       <?php if (count($events) > 0): ?>

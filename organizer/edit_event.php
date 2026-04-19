@@ -14,7 +14,7 @@ $event_id     = (int)$_GET['id'];
 $organizer_id = (int)$_SESSION['user_id'];
 $back_link    = ($_SESSION['user_role'] === 'club_admin') ? '../club/manage_events.php' : '../organizer/dashboard.php';
 
-// get event and check owner 
+// Fetch event — enforce ownership
 $stmt = $pdo->prepare("SELECT * FROM events WHERE id = ? AND organizer_id = ?");
 $stmt->execute([$event_id, $organizer_id]);
 $event = $stmt->fetch();
@@ -24,7 +24,7 @@ if (!$event) {
     die("Error: Event not found or access denied.");
 }
 
-// create uploads folder if needed 
+// Ensure uploads directory exists
 $upload_dir = dirname(__DIR__) . '/uploads/events/';
 if (!is_dir($upload_dir)) {
     mkdir($upload_dir, 0755, true);
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $capacity    = max(1, (int)($_POST['capacity'] ?? 50));
     $remove_media = !empty($_POST['remove_media']);
 
-    // set visibility by role 
+    // Visibility: club_admin can choose; event_organizer is always public
     if ($_SESSION['user_role'] === 'club_admin') {
         $visibility = in_array($_POST['visibility'] ?? '', ['public', 'members_only'])
             ? $_POST['visibility']
@@ -56,10 +56,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (strtotime($date) < time()) {
         $msg = "<div class='alert alert-warning'>Event date must be in the future.</div>";
     } else {
-        // path for the media 
-        $media_path = $event['media_path']; // keep current file
+        // Resolve media_path
+        $media_path = $event['media_path']; // keep existing by default
 
-        // remove the current file first 
+        // Handle removal first
         if ($remove_media && !empty($event['media_path'])) {
             $old_file = dirname(__DIR__) . '/' . $event['media_path'];
             if (is_file($old_file)) {
@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $media_path = null;
         }
 
-        // upload new file if selected 
+        // Handle new upload (overrides removal result if a new file is provided)
         $upload_error = '';
         if (!empty($_FILES['event_media']['name']) && $_FILES['event_media']['error'] === UPLOAD_ERR_OK) {
             $allowed_mime = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
@@ -86,14 +86,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!move_uploaded_file($_FILES['event_media']['tmp_name'], $dest)) {
                     $upload_error = "<div class='alert alert-warning'>File upload failed. Please try again.</div>";
                 } else {
-                    // Delete old file 
+                    // Delete old file if it exists and wasn't already removed
                     if (!$remove_media && !empty($event['media_path'])) {
                         $old_file = dirname(__DIR__) . '/' . $event['media_path'];
                         if (is_file($old_file)) {
                             @unlink($old_file);
                         }
                     }
-                    $media_path = 'uploads/events/' . $filename; // save path
+                    $media_path = 'uploads/events/' . $filename; // stored relative to project root
                 }
             }
         }
@@ -102,13 +102,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $msg = $upload_error;
         } else {
             try {
-                // make the status back to pending 
+                // Reset to 'pending' so admin must re-approve after edits
                 $pdo->prepare("UPDATE events SET title=?, description=?, location=?, event_date=?, capacity=?, visibility=?, media_path=?, status='pending' WHERE id=?")
                     ->execute([$title, $description, $location, $date, $capacity, $visibility, $media_path, $event_id]);
 
                 log_action($pdo, 'edit_event', "Edited event ID $event_id: $title", $organizer_id);
 
-                // update shown data 
+                // Refresh event data for display
                 $event = array_merge($event, [
                     'title'       => $title,
                     'description' => $description,
@@ -144,14 +144,7 @@ $csrf = csrf_token();
     </div>
     <div class="nav-center">
       <a href="<?= dashboard_url() ?>" class="nav-logo-link">
-  <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="32" height="32" rx="8" fill="#6366f1"/>
-    <path d="M20 10C20 10 17 8 14 8C10.686 8 8 10.686 8 14C8 17.314 10.686 20 14 20C17 20 19 18.5 20 17" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-    <circle cx="22" cy="14" r="2.5" fill="white"/>
-    <path d="M13 24H19" stroke="white" stroke-width="2" stroke-linecap="round"/>
-    <path d="M16 20V24" stroke="white" stroke-width="2" stroke-linecap="round"/>
-  </svg>
-  <span class="nav-logo-text">CEMS</span>
+  <img src="../assets/images/cems-logo.png" alt="CEMS" class="nav-logo" style="height:32px;width:auto;">
 </a>
     </div>
     <div class="nav-right">

@@ -16,7 +16,7 @@ $redirect_url = ($_SESSION['user_role'] === 'club_admin')
     ? project_root_url() . '/club/manage_events.php?msg=deleted'
     : project_root_url() . '/organizer/dashboard.php?msg=deleted';
 
-// check owner before deleting 
+// Verify ownership before deleting
 $check = $pdo->prepare("SELECT id, title FROM events WHERE id = ? AND organizer_id = ?");
 $check->execute([$event_id, $organizer_id]);
 $ev = $check->fetch();
@@ -27,7 +27,7 @@ if (!$ev) {
 }
 
 try {
-    // Delete related records first 
+    // Delete child records explicitly (belt-and-suspenders in case FK checks are off)
     $pdo->prepare("DELETE FROM event_feedback WHERE event_id = ?")->execute([$event_id]);
     $pdo->prepare("DELETE FROM registrations WHERE event_id = ?")->execute([$event_id]);
     $pdo->prepare("DELETE FROM events WHERE id = ?")->execute([$event_id]);
