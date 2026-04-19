@@ -1,23 +1,23 @@
 <?php
-// Start the session so we can use the logged-in user's session data
+// Start the session
 session_start();
 
-// Include the database connection file
+//database connection file
 require_once '../core/db.php';
 
-// Include authentication and role-checking helpers
+// authentication and role-checking helpers
 require_once '../core/auth_check.php';
 
-// Include helper functions used across the project
+// helper functions used across the project
 require_once '../core/helpers.php';
 
 // Restrict this page so only students can access it
 require_role('student');
 
-// Get the logged-in student's ID from the session
+// Get the logged-in student's ID
 $student_id = (int)$_SESSION['user_id'];
 
-// Fetch announcements from clubs the student is an approved member of
+// Fetchs announcements from clubs the student is a member of
 $ann_stmt = $pdo->prepare("
     SELECT announcements.*,
            IFNULL(users.club_name, users.full_name) AS club_name
@@ -29,14 +29,14 @@ $ann_stmt = $pdo->prepare("
     ORDER BY announcements.created_at DESC
 ");
 
-// Run the query for the current student
+// Run the query 
 $ann_stmt->execute([$student_id]);
 
 // Fetch all announcements into an array
 $all_announcements = $ann_stmt->fetchAll();
 
-// Group announcements by club name
-// This allows the page to show each club's announcements under its own heading
+// Group announcements
+// allows the page to show each club's announcements under its heading
 $by_club = [];
 foreach ($all_announcements as $ann) {
     $by_club[$ann['club_name']][] = $ann;
@@ -50,7 +50,7 @@ foreach ($all_announcements as $ann) {
   <!-- Responsive meta tag for mobile devices -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- Browser tab title -->
+  <!-- Browser title -->
   <title>Club Announcements | CEMS</title>
 
   <!-- Main stylesheet -->
@@ -65,7 +65,7 @@ foreach ($all_announcements as $ann) {
     </div>
 
     <div class="nav-center">
-      <!-- CEMS logo linked to the proper dashboard -->
+      <!-- CEMS logo linked to the dashboard -->
       <a href="<?= dashboard_url() ?>" class="nav-logo-link">
   <img src="../assets/images/cems-logo.png" alt="CEMS" class="nav-logo" style="height:32px;width:auto;">
 </a>
@@ -73,10 +73,10 @@ foreach ($all_announcements as $ann) {
 
     <div class="nav-right">
       <span class="nav-welcome">
-        <!-- Show the logged-in student's name safely -->
+        <!-- Show the logged-in student's name -->
         Welcome, <strong><?= htmlspecialchars($_SESSION['user_name']) ?></strong>
 
-        <!-- Link to edit/view profile -->
+        <!-- Link to edit+view profile -->
         <a href="../profile.php" class="btn-profile">Profile</a>
       </span>
 
@@ -91,13 +91,13 @@ foreach ($all_announcements as $ann) {
     <p class="dash-subtitle">Updates and news from your clubs.</p>
 
     <?php if (count($all_announcements) === 0): ?>
-      <!-- Empty state shown when there are no announcements to display -->
+      <!-- Empty state when there are no announcements to display -->
       <div class="empty-state">
         <h3>No announcements yet</h3>
         <p>No announcements yet. Join a club to see their updates.</p>
       </div>
     <?php else: ?>
-      <!-- Loop through each club and show its announcements -->
+      <!-- Loops through each club and show its announcements -->
       <?php foreach ($by_club as $club_name => $anns): ?>
         <h2 class="section-label section-top">
           Club: <?= htmlspecialchars($club_name) ?>

@@ -1,17 +1,17 @@
 <?php
-// Start the PHP session so we can access logged-in user information from $_SESSION
+// Start the PHP session 
 session_start();
 
-// Include the database connection file so we can use $pdo to run SQL queries
+// Include the database connection file
 require_once '../core/db.php';
 
-// Include the authentication and authorization helper functions
+// Include the authentication and authorization functions
 require_once '../core/auth_check.php';
 
 // Make sure only users with the club_admin role can open this page
 require_role('club_admin');
 
-// Get the logged-in club manager's user ID from the session and cast it to integer for safety
+// Get the logged-in club manager's user ID 
 $club_id = (int)$_SESSION['user_id'];
 
 // Prepare an SQL query to get all events created by this club manager
@@ -34,32 +34,32 @@ $events = $stmt->fetchAll();
 <head>
   <meta charset="UTF-8">
 
-  <!-- Page title shown in the browser tab -->
+  <!-- Page title tab -->
   <title>Club Events | CEMS</title>
 
-  <!-- Link the main stylesheet for the page design -->
+  <!-- Link the main stylesheet for design -->
   <link rel="stylesheet" href="../assets/css/style.css?v=6">
 </head>
 <body>
   <!-- Top navigation bar -->
   <nav class="dash-nav club-nav">
     <div class="nav-left">
-      <!-- Back button to return to the club dashboard -->
+      <!-- Back button to return to dashboard -->
       <a href="dashboard.php" class="btn-back">&larr; Dashboard</a>
     </div>
 
     <div class="nav-center">
-      <!-- Logo in the center, linked to the correct dashboard based on the current user role -->
+      <!-- Logo in the center that is linked to the correct dashboard  -->
       <a href="<?= dashboard_url() ?>" class="nav-logo-link">
   <img src="../assets/images/cems-logo.png" alt="CEMS" class="nav-logo" style="height:32px;width:auto;">
 </a>
     </div>
 
     <div class="nav-right">
-      <!-- Show the logged-in user's name safely using htmlspecialchars to prevent XSS -->
+      <!-- Show the logged-in user's name  -->
       <span><strong><?= htmlspecialchars($_SESSION['user_name']) ?></strong></span>
 
-      <!-- Logout link ends the session and sends the user out of the system -->
+      <!-- Logout  -->
       <a href="../logout.php" class="btn-logout">Logout</a>
     </div>
   </nav>
@@ -71,11 +71,11 @@ $events = $stmt->fetchAll();
         <!-- Main page heading -->
         <h1 class="dash-title page-title">Club Events</h1>
 
-        <!-- Short description of this page -->
+        <!-- description of this page -->
         <p class="dash-subtitle">View and manage all your hosted activities.</p>
       </div>
 
-      <!-- Button to create a new event; it links to the shared create event page -->
+      <!-- Button to create a new event -->
       <a href="../organizer/create_event.php" class="btn-create-new btn-primary">+ Create New Event</a>
     </div>
 
@@ -90,21 +90,21 @@ $events = $stmt->fetchAll();
         <?php foreach ($events as $event): ?>
         <div class="organizer-card">
           <div>
-            <!-- Show the event title safely -->
+            <!-- Show the event title -->
             <h3 class="org-event-title"><?= htmlspecialchars($event['title']) ?></h3>
 
             <div class="org-meta-row">
               <!-- Format and display the event date -->
               <span>Date: <?= date('M d, Y', strtotime($event['event_date'])) ?></span>
 
-              <!-- Show the event location safely -->
+              <!-- Show the event location -->
               <span>Location: <?= htmlspecialchars($event['location']) ?></span>
 
               <?php
                 // Decide which CSS badge class to use based on event status
-                // published -> green/approved style
-                // rejected -> rejected style
-                // anything else -> pending style
+                // published = green/approved style
+                // rejected = rejected style
+                // anything else = pending style
                 $bc = ($event['status'] === 'published') ? 'badge-published' :
                       (($event['status'] === 'rejected') ? 'badge-rejected' : 'badge-pending');
               ?>
@@ -115,14 +115,14 @@ $events = $stmt->fetchAll();
           </div>
 
           <?php
-            // Check whether the event date is in the past
-            // If true, the event already happened
+            // Check if the event date is in the past
+            // If it is in the past the event already happened
             $is_past = strtotime($event['event_date']) < time();
           ?>
 
           <div class="card-right">
             <div class="stat-box">
-              <!-- Show how many users registered for this event -->
+              <!-- how many users registered for this event -->
               <div class="stat-number"><?= $event['guest_count'] ?></div>
               <div class="stat-label">Guests</div>
             </div>
@@ -140,17 +140,17 @@ $events = $stmt->fetchAll();
               <a href="../shared/view_attendees.php?event_id=<?= $event['id'] ?>" class="btn-action-outline">Attendees</a>
 
               <?php if (!$is_past): ?>
-                <!-- Show Edit only if the event has not happened yet -->
+                <!-- Edit only if the event has not yet happened -->
                 <a href="../organizer/edit_event.php?id=<?= $event['id'] ?>" class="btn-action-outline">Edit</a>
               <?php endif; ?>
 
               <?php if ($event['status'] === 'published' && $is_past): ?>
-                <!-- Show Feedback only if the event is published and already finished -->
+                <!-- Feedback if the event is published and finished -->
                 <a href="../shared/view_feedback.php?event_id=<?= $event['id'] ?>" class="btn-action-outline">Feedback</a>
               <?php endif; ?>
 
               <!-- Delete button sends the user to the delete page for this event
-                   confirm(...) shows a browser popup before deleting -->
+                   confirm(...) shows a popup before deleting -->
               <a href="../organizer/delete_event.php?id=<?= $event['id'] ?>"
                  class="btn-action-outline btn-delete-ann"
                  onclick="return confirm('Delete this event? This cannot be undone.');">Delete</a>
@@ -159,7 +159,7 @@ $events = $stmt->fetchAll();
         </div>
         <?php endforeach; ?>
       <?php else: ?>
-        <!-- If no events exist for this club manager, show an empty state message -->
+        <!-- If no events exist for this club manager then show an empty state message -->
         <div class="empty-state">
           <h3>No Events Yet</h3>
           <p>Click the button above to create your first club event!</p>
@@ -168,7 +168,7 @@ $events = $stmt->fetchAll();
     </div>
   </main>
 
-  <!-- Footer section shown at the bottom of the page -->
+  <!-- Footer -->
   <footer class="footer">&copy; 2026 CEMS &mdash; Alfaisal University</footer>
 </body>
 </html>
