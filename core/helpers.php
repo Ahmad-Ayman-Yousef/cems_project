@@ -4,39 +4,28 @@
 // This is to stop the CSRF attack using a CSRF token
 // This is a random token the server checks the token if it matches then ok if not then the fake request gets rejected
 function csrf_token(): string {
-    if (empty($_SESSION['csrf_token'])) {
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    if (empty($_SESSION['csrf_token'])) { // if no token is generated
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32)); // generate a token (random hex 32B)
     }
-    return $_SESSION['csrf_token'];
+    return $_SESSION['csrf_token']; // Return either the generated token or the old one
 }
 
-/**
- * Validate that the POSTed _csrf_token matches the session token.
- * Call at the top of every POST handler. Dies on failure.
- */
+// This function is called at the top of every POST and it returns nothing
 function csrf_verify(): void {
-    $token = $_POST['_csrf_token'] ?? '';
-    if (!hash_equals($_SESSION['csrf_token'] ?? '', $token)) {
+    $token = $_POST['_csrf_token'] ?? ''; // Read the token that was submited with the form, if there is no token use an empty string
+    if (!hash_equals($_SESSION['csrf_token'] ?? '', $token)) { // Compare the submitted token against the one stored. hash_equals is used not == because there is an attack where the attecker can guess the token by measuring how long it would take to compare
         http_response_code(403);
         die('Invalid CSRF token. Please go back and try again.');
+        // if form token != the stored token error 403 and die
     }
 }
 
-/**
- * Render a hidden CSRF input field — embed inside every <form>.
- */
+// This function output a hidden HTML input field and gets the token and makes it safe to put in HTML 
 function csrf_field(): string {
     return '<input type="hidden" name="_csrf_token" value="' . htmlspecialchars(csrf_token()) . '">';
 }
 
-/**
- * Write an entry to the system_logs table.
- *
- * @param PDO    $pdo
- * @param string $action   Short action name, e.g. 'login', 'create_event'
- * @param string $detail   Human-readable detail string
- * @param int|null $user_id Authenticated user ID (null if unauthenticated)
- */
+// This function takes 4 inputs (database connection, action name, optional detail message, optional user ID) 
 function log_action(PDO $pdo, string $action, string $detail = '', ?int $user_id = null): void {
     $ip = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? null;
     $stmt = $pdo->prepare(
