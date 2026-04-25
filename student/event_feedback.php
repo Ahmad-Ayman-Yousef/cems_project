@@ -4,16 +4,18 @@ require_once '../core/db.php';
 require_once '../core/auth_check.php';
 require_once '../core/helpers.php';
 
+//require student role to access this page
 require_role('student');
 $user_id   = (int)$_SESSION['user_id'];
 $user_role = $_SESSION['user_role'];
 
+//get event ID from query string
 $event_id = (int)($_GET['event_id'] ?? 0);
 if ($event_id <= 0) {
     redirect(dashboard_url());
 }
 
-// Verify event exists, is published, and is in the past
+//verify event exists, is published, and is in the past
 $ev_stmt = $pdo->prepare("SELECT * FROM events WHERE id = ? AND status = 'published' AND event_date < NOW()");
 $ev_stmt->execute([$event_id]);
 $event = $ev_stmt->fetch();
@@ -21,22 +23,23 @@ if (!$event) {
     redirect(dashboard_url() . '?error=Event+not+found+or+not+eligible+for+feedback');
 }
 
-// Verify the user is registered for the event
+//verify the user is registered for the event
 $reg_stmt = $pdo->prepare("SELECT id FROM registrations WHERE event_id = ? AND user_id = ?");
 $reg_stmt->execute([$event_id, $user_id]);
 if (!$reg_stmt->fetch()) {
     redirect(dashboard_url() . '?error=You+must+be+registered+to+leave+feedback');
 }
 
-// Check if already submitted
+//check if already submitted
 $existing_stmt = $pdo->prepare("SELECT * FROM event_feedback WHERE event_id = ? AND user_id = ?");
 $existing_stmt->execute([$event_id, $user_id]);
 $existing = $existing_stmt->fetch();
 
+//message from query string (optional)
 $msg    = $_GET['msg'] ?? '';
 $errors = [];
 
-// POST handler
+//POST handler for feedback submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
 
@@ -58,13 +61,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Back link based on role
+//back link based on role
 $back_link = match($user_role) {
     'event_organizer' => '../organizer/dashboard.php',
     'club_admin'      => '../club/dashboard.php',
     default           => '../student/dashboard.php',
 };
 
+//csrf_token() gives us a hidden token we can send with forms for security from CRSF attacks 
 $csrf = csrf_token();
 ?>
 <!DOCTYPE html>
@@ -122,7 +126,7 @@ $csrf = csrf_token();
       </h3>
 
       <?php if ($existing): ?>
-        <!-- Already submitted — read-only view -->
+        <!--already submitted read only view-->
         <div class="alert alert-success">
           You have already submitted feedback for this event.
         </div>
@@ -151,7 +155,7 @@ $csrf = csrf_token();
         </p>
 
       <?php elseif ($msg !== 'thanks'): ?>
-        <!-- Feedback form -->
+        <!--feedback form-->
         <form method="POST" action="event_feedback.php?event_id=<?= $event_id ?>">
           <?= csrf_field() ?>
 
@@ -174,9 +178,10 @@ $csrf = csrf_token();
         </form>
 
       <?php else: ?>
-        <!-- After submission redirect — feedback now exists, show it -->
+        <!--after submission redirect-->
+        <!--feedback now exists, show it -->
         <?php
-          // Re-fetch the just-submitted feedback
+          //re-fetch the just-submitted feedback
           $refetch = $pdo->prepare("SELECT * FROM event_feedback WHERE event_id = ? AND user_id = ?");
           $refetch->execute([$event_id, $user_id]);
           $just_submitted = $refetch->fetch();

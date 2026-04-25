@@ -1,9 +1,9 @@
 <?php
 // Connect to the database
 $host   = 'localhost';
-$dbname = 'cems_db';
-$username = 'root';
-$password = '';
+$dbname = 'u184525544_cems_db';
+$username = 'u184525544_CEMS26_AU_EDU';
+$password = 'X7k#mP2qL9w!';
 
 // creating a new database connectoin object
 try {
