@@ -1152,7 +1152,16 @@ select {
    17. EMPTY STATE
    ============================================================ */
 
-.empty-state { text-align: center; padding: 64px 32px; color: var(--text-muted); }
+.empty-state {
+  width: 1052px;
+  margin: 0 auto;
+  padding: 48px 32px;
+  text-align: center;
+  color: var(--text-color);
+  background: linear-gradient(180deg, var(--card-bg) 0%, #fcfdff 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+}
 .empty-state h3 { font-size: 17px; font-weight: 700; color: var(--text-main); margin-bottom: 8px; }
 .empty-state p  { font-size: 14px; color: var(--text-muted); }
 

@@ -57,6 +57,7 @@ $already_feedback = $feedback_check_stmt->fetchAll(PDO::FETCH_COLUMN);
 
 // read msg and error from the url and generates CSRF token 
 // the messages from the url are from the register.php and cancel_regestration.php
+// csrf_token() gives us a hidden token we can send with forms for security from CRSF attacks 
 $msg   = $_GET['msg']   ?? '';
 $error = $_GET['error'] ?? '';
 $csrf  = csrf_token();
@@ -91,9 +92,10 @@ $csrf  = csrf_token();
     </div>
   </nav>
 
+  <!--body-->
   <main class="container main-top-sm">
 
-    <!--flash msges after event action-->
+    <!--flash msges after after registering or cancelling an event-->
     <?php if ($error): ?>
       <div class="alert alert-warning"><?= htmlspecialchars(urldecode($error)) ?></div>
     <?php elseif ($msg === 'success'): ?>
@@ -106,30 +108,36 @@ $csrf  = csrf_token();
       <div class="alert alert-success">Your registration has been cancelled.</div>
     <?php endif; ?>
 
-    <!--events tab-->
+    <!--dashboard content-->
     <div id="tab-events" class="dash-tab-panel active">
 
-      <!-- Quick Actions (3 cards) -->
+      <!--shortcuts so the student can move around faster-->
       <h2 class="section-label">Quick Actions</h2>
       <div class="actions-grid-3">
+        <!--go to club browsing-->
         <a href="browse_clubs.php" class="action-card-3 primary-card-3">
           <div class="card-icon-lg">
+            <!--heroicon home-->
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
           </div>
           <div>
             <h3>Browse Clubs</h3>
           </div>
         </a>
+        <!--see events the student is already registered for-->
         <a href="my_events.php" class="action-card-3 secondary-card-3">
           <div class="card-icon-lg">
+            <!--heroicon: calendar-->
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/></svg>
           </div>
           <div>
             <h3>My Schedule</h3>
           </div>
         </a>
+        <!--go to club announcements-->
         <a href="announcements.php" class="action-card-3 tertiary-card-3">
           <div class="card-icon-lg">
+            <!--heroicon: bell-->
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
           </div>
           <div>
@@ -138,7 +146,7 @@ $csrf  = csrf_token();
         </a>
       </div>
 
-      <!-- Upcoming Events -->
+      <!--events browsing-->
       <div class="event-header-row">
         <div>
           <h1 class="dash-title">Upcoming Events</h1>
@@ -149,27 +157,36 @@ $csrf  = csrf_token();
         <?php endif; ?>
       </div>
 
+      <!--search input for events-->
       <?php if (count($events) > 0): ?>
       <div class="event-search-wrap">
+        <!--heroicon: search-->
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
         <input type="text" id="student-event-search" placeholder="Search events by title or location..." oninput="filterStudentEvents(this.value)" autocomplete="off">
       </div>
       <?php endif; ?>
 
+      <!--cards for each event-->
       <div class="events-grid" id="student-events-grid">
         <?php if (count($events) > 0): ?>
           <?php foreach ($events as $event): ?>
           <div class="event-card" data-search="<?= htmlspecialchars(strtolower($event['title'] . ' ' . $event['location'] . ' ' . $event['organizer_name'])) ?>">
             <?php if (!empty($event['media_path'])): ?>
+
+              <!--optional image for the event-->
               <img src="<?= htmlspecialchars('../' . $event['media_path']) ?>"
                    alt="<?= htmlspecialchars($event['title']) ?>"
                    class="event-card-img">
             <?php endif; ?>
+
+            <!--event header-->
             <div class="event-header">
               <span class="event-date">
                 <?= date('M d, Y', strtotime($event['event_date'])) ?> &bull; <?= date('g:i A', strtotime($event['event_date'])) ?>
               </span>
             </div>
+
+            <!--event body-->
             <div class="event-body">
               <h3 class="event-title"><?= htmlspecialchars($event['title']) ?></h3>
               <div class="event-meta">
@@ -180,17 +197,22 @@ $csrf  = csrf_token();
                   <p><span class="badge badge-pending">Members Only</span></p>
                 <?php endif; ?>
               </div>
+
+              <!--short preview of the event description-->
               <?php if (!empty($event['description'])): ?>
                 <p class="event-desc">
                   <?= htmlspecialchars(mb_substr($event['description'], 0, 120)) ?>...
                 </p>
               <?php endif; ?>
             </div>
+
             <div class="event-footer">
               <?php if (in_array($event['id'], $my_registrations)): ?>
                 <button class="btn-join btn-disabled" disabled>Registered</button>
+
               <?php elseif ($event['capacity'] <= 0): ?>
                 <button class="btn-join btn-disabled" disabled>Full</button>
+
               <?php else: ?>
                 <form method="POST" action="../shared/register.php" class="register-form">
                   <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($csrf) ?>">
@@ -199,22 +221,25 @@ $csrf  = csrf_token();
                 </form>
               <?php endif; ?>
             </div>
+
           </div>
           <?php endforeach; ?>
         <?php else: ?>
+          <!--if there are no events-->
           <div class="empty-state">
             <h3>No Upcoming Events</h3>
             <p>Join a club to see exclusive activities, or check back soon!</p>
           </div>
         <?php endif; ?>
-      </div><!-- /.events-grid -->
+      </div><!--end of events-->
 
+      <!--only visible when the search is wrong-->
       <div class="event-no-results" id="student-no-results">
         <strong>No events found</strong>
         Try a different search term.
       </div>
 
-      <!-- Past Events Section -->
+      <!--past events and feedback -->
       <?php if (count($past_events) > 0): ?>
         <h2 class="section-label past-events-header">Past Events</h2>
         <div class="past-events-list">
@@ -228,10 +253,13 @@ $csrf  = csrf_token();
                 &bull; <?= htmlspecialchars($pe['organizer_name']) ?>
               </p>
             </div>
+            <!--feedback already submitted-->
             <?php if (in_array($pe['id'], $already_feedback)): ?>
               <a href="event_feedback.php?event_id=<?= $pe['id'] ?>" class="btn-feedback-done">
                 Feedback Submitted
               </a>
+
+            <!--ask the student to leave feedback-->
             <?php else: ?>
               <a href="event_feedback.php?event_id=<?= $pe['id'] ?>" class="btn-feedback">
                 Leave Feedback
@@ -242,12 +270,20 @@ $csrf  = csrf_token();
         </div>
       <?php endif; ?>
 
-    </div><!-- end tab-events -->
+    </div>
   </main>
+  <!--end of body-->
 
+  <!--footer-->
   <footer class="footer">&copy; 2026 CEMS &mdash; Alfaisal University</footer>
   <script src="../assets/js/main.js?v=6"></script>
+  
   <script>
+    /*simple search for the events list.
+     *looks at the data search attribute on each card
+     *(title, location, organizer name in lowercase).
+     *hides cards that don't match the current term.
+     *updates the count label and shows a "no results" message when needed.*/
     function filterStudentEvents(term) {
       var q       = term.toLowerCase().trim();
       var cards   = document.querySelectorAll('#student-events-grid .event-card');
